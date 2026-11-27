@@ -1,0 +1,7 @@
+# Pinned CUDA 13.3 userspace toolchain matching WSL2 driver CUDA 13.3 (RTX 4050 sm_89)
+nvidia-cuda-nvcc==13.3.73
+nvidia-nvvm==13.3.73
+nvidia-cuda-runtime==13.3.29
+nvidia-cublas==13.3.0.5
+nvidia-cuda-cccl==13.3.5.0.6
+nvidia-cuda-crt==13.3.73

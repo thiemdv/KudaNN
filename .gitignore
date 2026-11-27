@@ -1,0 +1,31 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# CUDA & C/C++ build artifacts
+*.o
+*.so
+*.a
+*.out
+*.ptx
+*.cubin
+*.fatbin
+*.nsys-rep
+*.ncu-rep
+*.sqlite
+build_cuda/
+
+# Generated benchmark outputs (keep small summary/reports tracked as needed)
+benchmarks/results/*.tmp
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+*.swp
