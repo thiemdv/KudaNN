@@ -19,6 +19,8 @@ build/
 *.nsys-rep
 *.ncu-rep
 *.sqlite
+*.buildmeta
+*.lock
 build_cuda/
 
 # Generated benchmark outputs (keep small summary/reports tracked as needed)

@@ -193,7 +193,8 @@ class CudaOptV4GemmDistanceKNN(BaseKNN):
             "batch_size": int(batch_size_out.value),
             "num_batches": int(num_batches_out.value),
             "math_mode": "CUBLAS_DEFAULT_MATH",
-            "distance_impl": "cublasSgemm_fused_topk",
+            "distance_impl": "cublasSgemm_centered_fused_topk",
+            "workspace_cached": True,
         }
         return y_pred, timing, meta
 

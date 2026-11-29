@@ -1,7 +1,7 @@
 {
   "experiment": "opt_ptxas_resources",
   "metadata": {
-    "timestamp_utc": "2026-11-29T09:36:03.302021+00:00",
+    "timestamp_utc": "2026-11-29T10:50:42.292724+00:00",
     "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
     "gpu_driver_version": "610.78",
     "gpu_memory_total": "6141 MiB",
@@ -65,7 +65,7 @@
           "cmem_bytes": {
             "cmem[0]": 412
           },
-          "compile_time_ms": 27.214
+          "compile_time_ms": 27.167
         }
       ],
       "summary": {
@@ -83,7 +83,7 @@
         },
         "arch": "sm_89"
       },
-      "raw_ptxas_stderr": "ptxas info    : 0 bytes gmem, 16 bytes cmem[4]\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__2fc8e585_6_knn_cu_970cb1b822kudann_baseline_kernelEPKfPKiS1_PiS4_iiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__2fc8e585_6_knn_cu_970cb1b822kudann_baseline_kernelEPKfPKiS1_PiS4_iiiii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 0 barriers, 412 bytes cmem[0]\nptxas info    : Compile time = 27.214 ms"
+      "raw_ptxas_stderr": "ptxas info    : 0 bytes gmem, 16 bytes cmem[4]\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__2fc8e585_6_knn_cu_970cb1b822kudann_baseline_kernelEPKfPKiS1_PiS4_iiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__2fc8e585_6_knn_cu_970cb1b822kudann_baseline_kernelEPKfPKiS1_PiS4_iiiii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 0 barriers, 412 bytes cmem[0]\nptxas info    : Compile time = 27.167 ms"
     },
     "cuda_opt_v1_no_malloc_topk": {
       "backend": "cuda_opt_v1_no_malloc_topk",
@@ -105,7 +105,7 @@
           "cmem_bytes": {
             "cmem[0]": 420
           },
-          "compile_time_ms": 35.862
+          "compile_time_ms": 35.954
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__a24ef28d_6_knn_cu_a1ac453f30kudann_opt_v1_fast_topk_kernelEPKfPKiS1_Piiiiii",
@@ -121,7 +121,7 @@
           "cmem_bytes": {
             "cmem[0]": 404
           },
-          "compile_time_ms": 31.852
+          "compile_time_ms": 31.752
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__a24ef28d_6_knn_cu_a1ac453f23kudann_opt_v1_k1_kernelEPKfPKiS1_Piiii",
@@ -137,7 +137,7 @@
           "cmem_bytes": {
             "cmem[0]": 396
           },
-          "compile_time_ms": 12.392
+          "compile_time_ms": 11.597
         }
       ],
       "summary": {
@@ -153,7 +153,7 @@
         "global_cmem_bytes": {},
         "arch": "sm_89"
       },
-      "raw_ptxas_stderr": "ptxas info    : 0 bytes gmem\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__a24ef28d_6_knn_cu_a1ac453f33kudann_opt_v1_scratch_topk_kernelEPKfPKiS1_PiPfS4_iiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__a24ef28d_6_knn_cu_a1ac453f33kudann_opt_v1_scratch_topk_kernelEPKfPKiS1_PiPfS4_iiiii\n    256 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 0 barriers, 256 bytes cumulative stack size, 420 bytes cmem[0]\nptxas info    : Compile time = 35.862 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__a24ef28d_6_knn_cu_a1ac453f30kudann_opt_v1_fast_topk_kernelEPKfPKiS1_Piiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__a24ef28d_6_knn_cu_a1ac453f30kudann_opt_v1_fast_topk_kernelEPKfPKiS1_Piiiiii\n    512 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 0 barriers, 512 bytes cumulative stack size, 404 bytes cmem[0]\nptxas info    : Compile time = 31.852 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__a24ef28d_6_knn_cu_a1ac453f23kudann_opt_v1_k1_kernelEPKfPKiS1_Piiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__a24ef28d_6_knn_cu_a1ac453f23kudann_opt_v1_k1_kernelEPKfPKiS1_Piiii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 0 barriers, 396 bytes cmem[0]\nptxas info    : Compile time = 12.392 ms"
+      "raw_ptxas_stderr": "ptxas info    : 0 bytes gmem\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__a24ef28d_6_knn_cu_a1ac453f33kudann_opt_v1_scratch_topk_kernelEPKfPKiS1_PiPfS4_iiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__a24ef28d_6_knn_cu_a1ac453f33kudann_opt_v1_scratch_topk_kernelEPKfPKiS1_PiPfS4_iiiii\n    256 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 0 barriers, 256 bytes cumulative stack size, 420 bytes cmem[0]\nptxas info    : Compile time = 35.954 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__a24ef28d_6_knn_cu_a1ac453f30kudann_opt_v1_fast_topk_kernelEPKfPKiS1_Piiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__a24ef28d_6_knn_cu_a1ac453f30kudann_opt_v1_fast_topk_kernelEPKfPKiS1_Piiiiii\n    512 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 0 barriers, 512 bytes cumulative stack size, 404 bytes cmem[0]\nptxas info    : Compile time = 31.752 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__a24ef28d_6_knn_cu_a1ac453f23kudann_opt_v1_k1_kernelEPKfPKiS1_Piiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__a24ef28d_6_knn_cu_a1ac453f23kudann_opt_v1_k1_kernelEPKfPKiS1_Piiii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 0 barriers, 396 bytes cmem[0]\nptxas info    : Compile time = 11.597 ms"
     },
     "cuda_opt_v2_shared_mem_tiling": {
       "backend": "cuda_opt_v2_shared_mem_tiling",
@@ -175,7 +175,7 @@
           "cmem_bytes": {
             "cmem[0]": 432
           },
-          "compile_time_ms": 91.592
+          "compile_time_ms": 82.613
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61929kudann_v2_topk_scratch_kernelILb1EEEvPKfPKiS2_PiPfS5_S5_iiiiii",
@@ -191,7 +191,7 @@
           "cmem_bytes": {
             "cmem[0]": 432
           },
-          "compile_time_ms": 112.711
+          "compile_time_ms": 104.198
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi32ELb0EEEvPKfPKiS2_Piiiiiii",
@@ -207,7 +207,7 @@
           "cmem_bytes": {
             "cmem[0]": 408
           },
-          "compile_time_ms": 134.705
+          "compile_time_ms": 126.004
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi32ELb1EEEvPKfPKiS2_Piiiiiii",
@@ -223,7 +223,7 @@
           "cmem_bytes": {
             "cmem[0]": 408
           },
-          "compile_time_ms": 137.911
+          "compile_time_ms": 124.47
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi16ELb0EEEvPKfPKiS2_Piiiiiii",
@@ -239,7 +239,7 @@
           "cmem_bytes": {
             "cmem[0]": 408
           },
-          "compile_time_ms": 53.521
+          "compile_time_ms": 52.128
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi16ELb1EEEvPKfPKiS2_Piiiiiii",
@@ -255,7 +255,7 @@
           "cmem_bytes": {
             "cmem[0]": 408
           },
-          "compile_time_ms": 71.663
+          "compile_time_ms": 67.393
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi8ELb0EEEvPKfPKiS2_Piiiiiii",
@@ -271,7 +271,7 @@
           "cmem_bytes": {
             "cmem[0]": 408
           },
-          "compile_time_ms": 34.485
+          "compile_time_ms": 33.468
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi8ELb1EEEvPKfPKiS2_Piiiiiii",
@@ -287,7 +287,7 @@
           "cmem_bytes": {
             "cmem[0]": 408
           },
-          "compile_time_ms": 46.26
+          "compile_time_ms": 44.417
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi4ELb0EEEvPKfPKiS2_Piiiiiii",
@@ -303,7 +303,7 @@
           "cmem_bytes": {
             "cmem[0]": 408
           },
-          "compile_time_ms": 27.746
+          "compile_time_ms": 27.118
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi4ELb1EEEvPKfPKiS2_Piiiiiii",
@@ -319,7 +319,7 @@
           "cmem_bytes": {
             "cmem[0]": 408
           },
-          "compile_time_ms": 43.616
+          "compile_time_ms": 40.175
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi1ELb0EEEvPKfPKiS2_Piiiiiii",
@@ -335,7 +335,7 @@
           "cmem_bytes": {
             "cmem[0]": 408
           },
-          "compile_time_ms": 19.994
+          "compile_time_ms": 19.428
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi1ELb1EEEvPKfPKiS2_Piiiiiii",
@@ -351,7 +351,7 @@
           "cmem_bytes": {
             "cmem[0]": 408
           },
-          "compile_time_ms": 27.524
+          "compile_time_ms": 27.029
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61927transpose_row_to_col_kernelEPKfPfii",
@@ -367,7 +367,7 @@
           "cmem_bytes": {
             "cmem[0]": 376
           },
-          "compile_time_ms": 3.55
+          "compile_time_ms": 3.392
         }
       ],
       "summary": {
@@ -383,7 +383,7 @@
         "global_cmem_bytes": {},
         "arch": "sm_89"
       },
-      "raw_ptxas_stderr": "ptxas info    : 0 bytes gmem\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61929kudann_v2_topk_scratch_kernelILb0EEEvPKfPKiS2_PiPfS5_S5_iiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61929kudann_v2_topk_scratch_kernelILb0EEEvPKfPKiS2_PiPfS5_S5_iiiiii\n    256 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 0 barriers, 256 bytes cumulative stack size, 432 bytes cmem[0]\nptxas info    : Compile time = 91.592 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61929kudann_v2_topk_scratch_kernelILb1EEEvPKfPKiS2_PiPfS5_S5_iiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61929kudann_v2_topk_scratch_kernelILb1EEEvPKfPKiS2_PiPfS5_S5_iiiiii\n    256 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 48 registers, used 1 barriers, 256 bytes cumulative stack size, 432 bytes cmem[0]\nptxas info    : Compile time = 112.711 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi32ELb0EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi32ELb0EEEvPKfPKiS2_Piiiiiii\n    288 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 95 registers, used 0 barriers, 288 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 134.705 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi32ELb1EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi32ELb1EEEvPKfPKiS2_Piiiiiii\n    288 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 95 registers, used 1 barriers, 288 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 137.911 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi16ELb0EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi16ELb0EEEvPKfPKiS2_Piiiiiii\n    416 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 80 registers, used 0 barriers, 416 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 53.521 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi16ELb1EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi16ELb1EEEvPKfPKiS2_Piiiiiii\n    416 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 80 registers, used 1 barriers, 416 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 71.663 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi8ELb0EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi8ELb0EEEvPKfPKiS2_Piiiiiii\n    352 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 48 registers, used 0 barriers, 352 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 34.485 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi8ELb1EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi8ELb1EEEvPKfPKiS2_Piiiiiii\n    352 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 56 registers, used 1 barriers, 352 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 46.260 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi4ELb0EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi4ELb0EEEvPKfPKiS2_Piiiiiii\n    320 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 0 barriers, 320 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 27.746 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi4ELb1EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi4ELb1EEEvPKfPKiS2_Piiiiiii\n    320 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 48 registers, used 1 barriers, 320 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 43.616 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi1ELb0EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi1ELb0EEEvPKfPKiS2_Piiiiiii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 0 barriers, 408 bytes cmem[0]\nptxas info    : Compile time = 19.994 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi1ELb1EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi1ELb1EEEvPKfPKiS2_Piiiiiii\n    32 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 1 barriers, 32 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 27.524 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61927transpose_row_to_col_kernelEPKfPfii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61927transpose_row_to_col_kernelEPKfPfii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 22 registers, used 1 barriers, 4224 bytes smem, 376 bytes cmem[0]\nptxas info    : Compile time = 3.550 ms"
+      "raw_ptxas_stderr": "ptxas info    : 0 bytes gmem\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61929kudann_v2_topk_scratch_kernelILb0EEEvPKfPKiS2_PiPfS5_S5_iiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61929kudann_v2_topk_scratch_kernelILb0EEEvPKfPKiS2_PiPfS5_S5_iiiiii\n    256 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 0 barriers, 256 bytes cumulative stack size, 432 bytes cmem[0]\nptxas info    : Compile time = 82.613 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61929kudann_v2_topk_scratch_kernelILb1EEEvPKfPKiS2_PiPfS5_S5_iiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61929kudann_v2_topk_scratch_kernelILb1EEEvPKfPKiS2_PiPfS5_S5_iiiiii\n    256 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 48 registers, used 1 barriers, 256 bytes cumulative stack size, 432 bytes cmem[0]\nptxas info    : Compile time = 104.198 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi32ELb0EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi32ELb0EEEvPKfPKiS2_Piiiiiii\n    288 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 95 registers, used 0 barriers, 288 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 126.004 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi32ELb1EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi32ELb1EEEvPKfPKiS2_Piiiiiii\n    288 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 95 registers, used 1 barriers, 288 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 124.470 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi16ELb0EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi16ELb0EEEvPKfPKiS2_Piiiiiii\n    416 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 80 registers, used 0 barriers, 416 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 52.128 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi16ELb1EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi16ELb1EEEvPKfPKiS2_Piiiiiii\n    416 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 80 registers, used 1 barriers, 416 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 67.393 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi8ELb0EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi8ELb0EEEvPKfPKiS2_Piiiiiii\n    352 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 48 registers, used 0 barriers, 352 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 33.468 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi8ELb1EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi8ELb1EEEvPKfPKiS2_Piiiiiii\n    352 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 56 registers, used 1 barriers, 352 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 44.417 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi4ELb0EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi4ELb0EEEvPKfPKiS2_Piiiiiii\n    320 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 0 barriers, 320 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 27.118 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi4ELb1EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi4ELb1EEEvPKfPKiS2_Piiiiiii\n    320 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 48 registers, used 1 barriers, 320 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 40.175 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi1ELb0EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi1ELb0EEEvPKfPKiS2_Piiiiiii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 0 barriers, 408 bytes cmem[0]\nptxas info    : Compile time = 19.428 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi1ELb1EEEvPKfPKiS2_Piiiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61921kudann_v2_topk_kernelILi1ELb1EEEvPKfPKiS2_Piiiiiii\n    32 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 1 barriers, 32 bytes cumulative stack size, 408 bytes cmem[0]\nptxas info    : Compile time = 27.029 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61927transpose_row_to_col_kernelEPKfPfii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__8108fa72_6_knn_cu_3a2be61927transpose_row_to_col_kernelEPKfPfii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 22 registers, used 1 barriers, 4224 bytes smem, 376 bytes cmem[0]\nptxas info    : Compile time = 3.392 ms"
     },
     "cuda_opt_v3_2d_parallel_distance": {
       "backend": "cuda_opt_v3_2d_parallel_distance",
@@ -405,7 +405,7 @@
           "cmem_bytes": {
             "cmem[0]": 412
           },
-          "compile_time_ms": 83.044
+          "compile_time_ms": 77.588
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__4013a807_6_knn_cu_4b3b4fdd16kudann_v3_kernelILi8EEEvPKfPKiS2_PiS5_iiiii",
@@ -421,7 +421,7 @@
           "cmem_bytes": {
             "cmem[0]": 412
           },
-          "compile_time_ms": 71.167
+          "compile_time_ms": 68.453
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__4013a807_6_knn_cu_4b3b4fdd16kudann_v3_kernelILi1EEEvPKfPKiS2_PiS5_iiiii",
@@ -437,7 +437,7 @@
           "cmem_bytes": {
             "cmem[0]": 412
           },
-          "compile_time_ms": 64.206
+          "compile_time_ms": 58.961
         }
       ],
       "summary": {
@@ -453,7 +453,7 @@
         "global_cmem_bytes": {},
         "arch": "sm_89"
       },
-      "raw_ptxas_stderr": "ptxas info    : 0 bytes gmem\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__4013a807_6_knn_cu_4b3b4fdd16kudann_v3_kernelILi16EEEvPKfPKiS2_PiS5_iiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__4013a807_6_knn_cu_4b3b4fdd16kudann_v3_kernelILi16EEEvPKfPKiS2_PiS5_iiiii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 64 registers, used 1 barriers, 12692 bytes smem, 412 bytes cmem[0]\nptxas info    : Compile time = 83.044 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__4013a807_6_knn_cu_4b3b4fdd16kudann_v3_kernelILi8EEEvPKfPKiS2_PiS5_iiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__4013a807_6_knn_cu_4b3b4fdd16kudann_v3_kernelILi8EEEvPKfPKiS2_PiS5_iiiii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 64 registers, used 1 barriers, 12692 bytes smem, 412 bytes cmem[0]\nptxas info    : Compile time = 71.167 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__4013a807_6_knn_cu_4b3b4fdd16kudann_v3_kernelILi1EEEvPKfPKiS2_PiS5_iiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__4013a807_6_knn_cu_4b3b4fdd16kudann_v3_kernelILi1EEEvPKfPKiS2_PiS5_iiiii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 1 barriers, 12692 bytes smem, 412 bytes cmem[0]\nptxas info    : Compile time = 64.206 ms"
+      "raw_ptxas_stderr": "ptxas info    : 0 bytes gmem\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__4013a807_6_knn_cu_4b3b4fdd16kudann_v3_kernelILi16EEEvPKfPKiS2_PiS5_iiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__4013a807_6_knn_cu_4b3b4fdd16kudann_v3_kernelILi16EEEvPKfPKiS2_PiS5_iiiii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 64 registers, used 1 barriers, 12692 bytes smem, 412 bytes cmem[0]\nptxas info    : Compile time = 77.588 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__4013a807_6_knn_cu_4b3b4fdd16kudann_v3_kernelILi8EEEvPKfPKiS2_PiS5_iiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__4013a807_6_knn_cu_4b3b4fdd16kudann_v3_kernelILi8EEEvPKfPKiS2_PiS5_iiiii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 64 registers, used 1 barriers, 12692 bytes smem, 412 bytes cmem[0]\nptxas info    : Compile time = 68.453 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__4013a807_6_knn_cu_4b3b4fdd16kudann_v3_kernelILi1EEEvPKfPKiS2_PiS5_iiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__4013a807_6_knn_cu_4b3b4fdd16kudann_v3_kernelILi1EEEvPKfPKiS2_PiS5_iiiii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 1 barriers, 12692 bytes smem, 412 bytes cmem[0]\nptxas info    : Compile time = 58.961 ms"
     },
     "cuda_opt_v4_gemm_distance": {
       "backend": "cuda_opt_v4_gemm_distance",
@@ -475,7 +475,7 @@
           "cmem_bytes": {
             "cmem[0]": 408
           },
-          "compile_time_ms": 29.019
+          "compile_time_ms": 28.489
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e24topk_vote_small_k_kernelILi16EEEvPKfS2_S2_PKiPiiiii",
@@ -491,7 +491,7 @@
           "cmem_bytes": {
             "cmem[0]": 408
           },
-          "compile_time_ms": 30.582
+          "compile_time_ms": 28.18
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e24topk_vote_large_k_kernelEPfPKfS2_PKiPiS5_iiii",
@@ -507,7 +507,7 @@
           "cmem_bytes": {
             "cmem[0]": 416
           },
-          "compile_time_ms": 33.909
+          "compile_time_ms": 24.973
         },
         {
           "mangled_name": "_ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e19topk_vote_k1_kernelEPKfS1_S1_PKiPiii",
@@ -523,11 +523,11 @@
           "cmem_bytes": {
             "cmem[0]": 400
           },
-          "compile_time_ms": 12.905
+          "compile_time_ms": 9.624
         },
         {
-          "mangled_name": "_ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e28compute_squared_norms_kernelEPKfPfii",
-          "demangled_name": "(anonymous namespace)::compute_squared_norms_kernel(float const*, float*, int, int)",
+          "mangled_name": "_ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e28compute_squared_norms_kernelEPfPKfS0_ii",
+          "demangled_name": "(anonymous namespace)::compute_squared_norms_kernel(float*, float const*, float*, int, int)",
           "arch": "sm_89",
           "registers": 20,
           "barriers": 1,
@@ -537,9 +537,9 @@
           "spill_loads_bytes": 0,
           "smem_bytes": 128,
           "cmem_bytes": {
-            "cmem[0]": 376
+            "cmem[0]": 384
           },
-          "compile_time_ms": 5.974
+          "compile_time_ms": 5.616
         }
       ],
       "summary": {
@@ -555,7 +555,7 @@
         "global_cmem_bytes": {},
         "arch": "sm_89"
       },
-      "raw_ptxas_stderr": "ptxas info    : 0 bytes gmem\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e24topk_vote_small_k_kernelILi64EEEvPKfS2_S2_PKiPiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e24topk_vote_small_k_kernelILi64EEEvPKfS2_S2_PKiPiiiii\n    512 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 34 registers, used 1 barriers, 512 bytes cumulative stack size, 2564 bytes smem, 408 bytes cmem[0]\nptxas info    : Compile time = 29.019 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e24topk_vote_small_k_kernelILi16EEEvPKfS2_S2_PKiPiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e24topk_vote_small_k_kernelILi16EEEvPKfS2_S2_PKiPiiiii\n    128 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 34 registers, used 1 barriers, 128 bytes cumulative stack size, 2564 bytes smem, 408 bytes cmem[0]\nptxas info    : Compile time = 30.582 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e24topk_vote_large_k_kernelEPfPKfS2_PKiPiS5_iiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e24topk_vote_large_k_kernelEPfPKfS2_PKiPiS5_iiii\n    512 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 36 registers, used 1 barriers, 512 bytes cumulative stack size, 2308 bytes smem, 416 bytes cmem[0]\nptxas info    : Compile time = 33.909 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e19topk_vote_k1_kernelEPKfS1_S1_PKiPiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e19topk_vote_k1_kernelEPKfS1_S1_PKiPiii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 23 registers, used 1 barriers, 256 bytes smem, 400 bytes cmem[0]\nptxas info    : Compile time = 12.905 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e28compute_squared_norms_kernelEPKfPfii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e28compute_squared_norms_kernelEPKfPfii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 20 registers, used 1 barriers, 128 bytes smem, 376 bytes cmem[0]\nptxas info    : Compile time = 5.974 ms"
+      "raw_ptxas_stderr": "ptxas info    : 0 bytes gmem\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e24topk_vote_small_k_kernelILi64EEEvPKfS2_S2_PKiPiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e24topk_vote_small_k_kernelILi64EEEvPKfS2_S2_PKiPiiiii\n    512 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 34 registers, used 1 barriers, 512 bytes cumulative stack size, 2564 bytes smem, 408 bytes cmem[0]\nptxas info    : Compile time = 28.489 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e24topk_vote_small_k_kernelILi16EEEvPKfS2_S2_PKiPiiiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e24topk_vote_small_k_kernelILi16EEEvPKfS2_S2_PKiPiiiii\n    128 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 34 registers, used 1 barriers, 128 bytes cumulative stack size, 2564 bytes smem, 408 bytes cmem[0]\nptxas info    : Compile time = 28.180 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e24topk_vote_large_k_kernelEPfPKfS2_PKiPiS5_iiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e24topk_vote_large_k_kernelEPfPKfS2_PKiPiS5_iiii\n    512 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 36 registers, used 1 barriers, 512 bytes cumulative stack size, 2308 bytes smem, 416 bytes cmem[0]\nptxas info    : Compile time = 24.973 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e19topk_vote_k1_kernelEPKfS1_S1_PKiPiii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e19topk_vote_k1_kernelEPKfS1_S1_PKiPiii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 23 registers, used 1 barriers, 256 bytes smem, 400 bytes cmem[0]\nptxas info    : Compile time = 9.624 ms\nptxas info    : Compiling entry function '_ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e28compute_squared_norms_kernelEPfPKfS0_ii' for 'sm_89'\nptxas info    : Function properties for _ZN38_GLOBAL__N__e77e29b2_6_knn_cu_8f91eb1e28compute_squared_norms_kernelEPfPKfS0_ii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 20 registers, used 1 barriers, 128 bytes smem, 384 bytes cmem[0]\nptxas info    : Compile time = 5.616 ms"
     }
   }
 }

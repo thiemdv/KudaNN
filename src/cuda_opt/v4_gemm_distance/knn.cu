@@ -4,6 +4,7 @@
 #include <math.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <vector>
 
 namespace {
 
@@ -42,12 +43,59 @@ constexpr size_t MAX_TEMP_BYTES = 256ULL * 1024ULL * 1024ULL;
 struct KudaNNOptV4Handle {
     cublasHandle_t cublas_handle = nullptr;
     float* d_x_train = nullptr;
+    size_t cap_x_train_bytes = 0;
     int* d_y_train = nullptr;
+    size_t cap_y_train_bytes = 0;
     float* d_train_norms = nullptr;
+    size_t cap_train_norms_bytes = 0;
+    float* d_feature_mean = nullptr;
+    size_t cap_feature_mean_bytes = 0;
+
+    // Persistent predict workspace buffers (grown on demand, freed on close)
+    float* d_x_test_batch = nullptr;
+    size_t cap_x_test_bytes = 0;
+    float* d_test_norms = nullptr;
+    size_t cap_test_norms_bytes = 0;
+    float* d_dist_batch = nullptr;
+    size_t cap_dist_bytes = 0;
+    int* d_y_pred_batch = nullptr;
+    size_t cap_y_pred_bytes = 0;
+    int* d_votes_batch = nullptr;
+    size_t cap_votes_bytes = 0;
+
+    // Persistent timing events (reused across predict calls)
+    cudaEvent_t ev_e2e_start = nullptr;
+    cudaEvent_t ev_e2e_stop = nullptr;
+    cudaEvent_t ev_phase_start = nullptr;
+    cudaEvent_t ev_phase_stop = nullptr;
+
     int n_train = 0;
     int n_features = 0;
     int n_classes = 0;
 };
+
+template <typename T>
+cudaError_t ensure_device_buffer(T** ptr, size_t* cap_bytes, size_t needed_bytes) {
+    if (needed_bytes <= *cap_bytes && *ptr != nullptr) {
+        return cudaSuccess;
+    }
+    if (*ptr != nullptr) {
+        cudaError_t free_err = cudaFree(*ptr);
+        *ptr = nullptr;
+        *cap_bytes = 0;
+        if (free_err != cudaSuccess) {
+            return free_err;
+        }
+    }
+    if (needed_bytes == 0) {
+        return cudaSuccess;
+    }
+    cudaError_t alloc_err = cudaMalloc(reinterpret_cast<void**>(ptr), needed_bytes);
+    if (alloc_err == cudaSuccess) {
+        *cap_bytes = needed_bytes;
+    }
+    return alloc_err;
+}
 
 __device__ __forceinline__ bool is_better(float d_a, int idx_a, float d_b, int idx_b) {
     return (d_a < d_b) || (d_a == d_b && idx_a < idx_b);
@@ -88,7 +136,8 @@ __device__ __forceinline__ float warp_reduce_sum(
 }
 
 __global__ void compute_squared_norms_kernel(
-    const float* __restrict__ x,
+    float* __restrict__ x,
+    const float* __restrict__ feature_mean,
     float* __restrict__ norms,
     int n_rows,
     int n_features) {
@@ -105,10 +154,11 @@ __global__ void compute_squared_norms_kernel(
     const unsigned int mask =
         (warp_count == 32) ? 0xffffffffu : ((1u << warp_count) - 1u);
 
-    const float* row_ptr = x + static_cast<size_t>(row) * static_cast<size_t>(n_features);
+    float* row_ptr = x + static_cast<size_t>(row) * static_cast<size_t>(n_features);
     float sum = 0.0f;
     for (int d = tid; d < n_features; d += blockDim.x) {
-        float v = row_ptr[d];
+        float v = row_ptr[d] - feature_mean[d];
+        row_ptr[d] = v;
         sum += v * v;
     }
 
@@ -581,14 +631,63 @@ void free_handle_buffers(KudaNNOptV4Handle* h) {
     if (h->d_x_train != nullptr) {
         cudaFree(h->d_x_train);
         h->d_x_train = nullptr;
+        h->cap_x_train_bytes = 0;
     }
     if (h->d_y_train != nullptr) {
         cudaFree(h->d_y_train);
         h->d_y_train = nullptr;
+        h->cap_y_train_bytes = 0;
     }
     if (h->d_train_norms != nullptr) {
         cudaFree(h->d_train_norms);
         h->d_train_norms = nullptr;
+        h->cap_train_norms_bytes = 0;
+    }
+    if (h->d_feature_mean != nullptr) {
+        cudaFree(h->d_feature_mean);
+        h->d_feature_mean = nullptr;
+        h->cap_feature_mean_bytes = 0;
+    }
+    if (h->d_x_test_batch != nullptr) {
+        cudaFree(h->d_x_test_batch);
+        h->d_x_test_batch = nullptr;
+        h->cap_x_test_bytes = 0;
+    }
+    if (h->d_test_norms != nullptr) {
+        cudaFree(h->d_test_norms);
+        h->d_test_norms = nullptr;
+        h->cap_test_norms_bytes = 0;
+    }
+    if (h->d_dist_batch != nullptr) {
+        cudaFree(h->d_dist_batch);
+        h->d_dist_batch = nullptr;
+        h->cap_dist_bytes = 0;
+    }
+    if (h->d_y_pred_batch != nullptr) {
+        cudaFree(h->d_y_pred_batch);
+        h->d_y_pred_batch = nullptr;
+        h->cap_y_pred_bytes = 0;
+    }
+    if (h->d_votes_batch != nullptr) {
+        cudaFree(h->d_votes_batch);
+        h->d_votes_batch = nullptr;
+        h->cap_votes_bytes = 0;
+    }
+    if (h->ev_e2e_start != nullptr) {
+        cudaEventDestroy(h->ev_e2e_start);
+        h->ev_e2e_start = nullptr;
+    }
+    if (h->ev_e2e_stop != nullptr) {
+        cudaEventDestroy(h->ev_e2e_stop);
+        h->ev_e2e_stop = nullptr;
+    }
+    if (h->ev_phase_start != nullptr) {
+        cudaEventDestroy(h->ev_phase_start);
+        h->ev_phase_start = nullptr;
+    }
+    if (h->ev_phase_stop != nullptr) {
+        cudaEventDestroy(h->ev_phase_stop);
+        h->ev_phase_stop = nullptr;
     }
     h->n_train = 0;
     h->n_features = 0;
@@ -648,32 +747,52 @@ extern "C" int kudann_opt_v4_fit(
     KudaNNOptV4Handle* h = static_cast<KudaNNOptV4Handle*>(*handle_ptr);
     if (h == nullptr) {
         h = new KudaNNOptV4Handle();
-        CUBLAS_CHECK(cublasCreate(&h->cublas_handle));
         *handle_ptr = h;
-    } else {
-        // Free previous device allocations before re-allocating on repeated fit()
-        free_handle_buffers(h);
+        CUBLAS_CHECK(cublasCreate(&h->cublas_handle));
+        CUDA_CHECK(cudaEventCreate(&h->ev_e2e_start));
+        CUDA_CHECK(cudaEventCreate(&h->ev_e2e_stop));
+        CUDA_CHECK(cudaEventCreate(&h->ev_phase_start));
+        CUDA_CHECK(cudaEventCreate(&h->ev_phase_stop));
     }
 
     // Preserve full IEEE FP32 precision (disable TF32) for 100% sklearn parity
     CUBLAS_CHECK(cublasSetMathMode(h->cublas_handle, CUBLAS_DEFAULT_MATH));
 
     {
+        // Compute per-feature mean in double precision to prevent catastrophic
+        // cancellation in ||a||^2 + ||b||^2 - 2(a·b) on large-offset datasets.
+        std::vector<double> mean_acc(static_cast<size_t>(n_features), 0.0);
+        for (int i = 0; i < n_train; ++i) {
+            const float* row = x_train + static_cast<size_t>(i) * static_cast<size_t>(n_features);
+            for (int d = 0; d < n_features; ++d) {
+                mean_acc[static_cast<size_t>(d)] += static_cast<double>(row[d]);
+            }
+        }
+        std::vector<float> feature_mean(static_cast<size_t>(n_features), 0.0f);
+        const double inv_n = 1.0 / static_cast<double>(n_train);
+        for (int d = 0; d < n_features; ++d) {
+            feature_mean[static_cast<size_t>(d)] =
+                static_cast<float>(mean_acc[static_cast<size_t>(d)] * inv_n);
+        }
+
         const size_t x_train_bytes =
             static_cast<size_t>(n_train) * static_cast<size_t>(n_features) * sizeof(float);
         const size_t y_train_bytes = static_cast<size_t>(n_train) * sizeof(int);
         const size_t norms_bytes = static_cast<size_t>(n_train) * sizeof(float);
+        const size_t mean_bytes = static_cast<size_t>(n_features) * sizeof(float);
 
-        CUDA_CHECK(cudaMalloc(&h->d_x_train, x_train_bytes));
-        CUDA_CHECK(cudaMalloc(&h->d_y_train, y_train_bytes));
-        CUDA_CHECK(cudaMalloc(&h->d_train_norms, norms_bytes));
+        CUDA_CHECK(ensure_device_buffer(&h->d_x_train, &h->cap_x_train_bytes, x_train_bytes));
+        CUDA_CHECK(ensure_device_buffer(&h->d_y_train, &h->cap_y_train_bytes, y_train_bytes));
+        CUDA_CHECK(ensure_device_buffer(&h->d_train_norms, &h->cap_train_norms_bytes, norms_bytes));
+        CUDA_CHECK(ensure_device_buffer(&h->d_feature_mean, &h->cap_feature_mean_bytes, mean_bytes));
 
         CUDA_CHECK(cudaMemcpy(h->d_x_train, x_train, x_train_bytes, cudaMemcpyHostToDevice));
         CUDA_CHECK(cudaMemcpy(h->d_y_train, y_train, y_train_bytes, cudaMemcpyHostToDevice));
+        CUDA_CHECK(cudaMemcpy(h->d_feature_mean, feature_mean.data(), mean_bytes, cudaMemcpyHostToDevice));
 
         const int norm_tpb = choose_norm_tpb(n_features);
         compute_squared_norms_kernel<<<n_train, norm_tpb>>>(
-            h->d_x_train, h->d_train_norms, n_train, n_features);
+            h->d_x_train, h->d_feature_mean, h->d_train_norms, n_train, n_features);
         CUDA_CHECK(cudaGetLastError());
         CUDA_CHECK(cudaDeviceSynchronize());
 
@@ -724,7 +843,8 @@ extern "C" int kudann_opt_v4_predict(
 
     KudaNNOptV4Handle* h = static_cast<KudaNNOptV4Handle*>(handle);
     if (h->d_x_train == nullptr || h->d_y_train == nullptr ||
-        h->d_train_norms == nullptr || h->cublas_handle == nullptr) {
+        h->d_train_norms == nullptr || h->d_feature_mean == nullptr ||
+        h->cublas_handle == nullptr) {
         if (err_buf != nullptr && err_buf_len > 0) {
             snprintf(err_buf, static_cast<size_t>(err_buf_len),
                      "Device handle is not initialized");
@@ -741,17 +861,6 @@ extern "C" int kudann_opt_v4_predict(
         return -1;
     }
 
-    float* d_x_test_batch = nullptr;
-    float* d_test_norms = nullptr;
-    float* d_dist_batch = nullptr;
-    int* d_y_pred_batch = nullptr;
-    int* d_votes_batch = nullptr;
-
-    cudaEvent_t ev_e2e_start = nullptr;
-    cudaEvent_t ev_e2e_stop = nullptr;
-    cudaEvent_t ev_phase_start = nullptr;
-    cudaEvent_t ev_phase_stop = nullptr;
-
     const bool need_global_votes = (k > K_CHUNK && h->n_classes > MAX_SMEM_CLASSES);
     size_t per_query_bytes =
         static_cast<size_t>(h->n_train) * sizeof(float) +
@@ -766,22 +875,29 @@ extern "C" int kudann_opt_v4_predict(
     if (max_batch > static_cast<size_t>(n_test)) max_batch = static_cast<size_t>(n_test);
     const int batch_cap = static_cast<int>(max_batch);
 
-    CUDA_CHECK(cudaEventCreate(&ev_e2e_start));
-    CUDA_CHECK(cudaEventCreate(&ev_e2e_stop));
-    CUDA_CHECK(cudaEventCreate(&ev_phase_start));
-    CUDA_CHECK(cudaEventCreate(&ev_phase_stop));
+    CUDA_CHECK(cudaEventRecord(h->ev_e2e_start, 0));
 
-    CUDA_CHECK(cudaEventRecord(ev_e2e_start, 0));
-
-    CUDA_CHECK(cudaMalloc(&d_x_test_batch,
-                          static_cast<size_t>(batch_cap) * static_cast<size_t>(h->n_features) * sizeof(float)));
-    CUDA_CHECK(cudaMalloc(&d_test_norms, static_cast<size_t>(batch_cap) * sizeof(float)));
-    CUDA_CHECK(cudaMalloc(&d_dist_batch,
-                          static_cast<size_t>(batch_cap) * static_cast<size_t>(h->n_train) * sizeof(float)));
-    CUDA_CHECK(cudaMalloc(&d_y_pred_batch, static_cast<size_t>(batch_cap) * sizeof(int)));
+    CUDA_CHECK(ensure_device_buffer(
+        &h->d_x_test_batch,
+        &h->cap_x_test_bytes,
+        static_cast<size_t>(batch_cap) * static_cast<size_t>(h->n_features) * sizeof(float)));
+    CUDA_CHECK(ensure_device_buffer(
+        &h->d_test_norms,
+        &h->cap_test_norms_bytes,
+        static_cast<size_t>(batch_cap) * sizeof(float)));
+    CUDA_CHECK(ensure_device_buffer(
+        &h->d_dist_batch,
+        &h->cap_dist_bytes,
+        static_cast<size_t>(batch_cap) * static_cast<size_t>(h->n_train) * sizeof(float)));
+    CUDA_CHECK(ensure_device_buffer(
+        &h->d_y_pred_batch,
+        &h->cap_y_pred_bytes,
+        static_cast<size_t>(batch_cap) * sizeof(int)));
     if (need_global_votes) {
-        CUDA_CHECK(cudaMalloc(&d_votes_batch,
-                              static_cast<size_t>(batch_cap) * static_cast<size_t>(h->n_classes) * sizeof(int)));
+        CUDA_CHECK(ensure_device_buffer(
+            &h->d_votes_batch,
+            &h->cap_votes_bytes,
+            static_cast<size_t>(batch_cap) * static_cast<size_t>(h->n_classes) * sizeof(int)));
     }
 
     {
@@ -804,21 +920,21 @@ extern "C" int kudann_opt_v4_predict(
             float phase_ms = 0.0f;
 
             // H2D for test batch
-            CUDA_CHECK(cudaEventRecord(ev_phase_start, 0));
+            CUDA_CHECK(cudaEventRecord(h->ev_phase_start, 0));
             CUDA_CHECK(cudaMemcpy(
-                d_x_test_batch,
+                h->d_x_test_batch,
                 h_x_batch,
                 static_cast<size_t>(B) * static_cast<size_t>(h->n_features) * sizeof(float),
                 cudaMemcpyHostToDevice));
-            CUDA_CHECK(cudaEventRecord(ev_phase_stop, 0));
-            CUDA_CHECK(cudaEventSynchronize(ev_phase_stop));
-            CUDA_CHECK(cudaEventElapsedTime(&phase_ms, ev_phase_start, ev_phase_stop));
+            CUDA_CHECK(cudaEventRecord(h->ev_phase_stop, 0));
+            CUDA_CHECK(cudaEventSynchronize(h->ev_phase_stop));
+            CUDA_CHECK(cudaEventElapsedTime(&phase_ms, h->ev_phase_start, h->ev_phase_stop));
             total_h2d_ms += static_cast<double>(phase_ms);
 
-            // Kernel phase: test norms + cuBLAS SGEMM (-2 * X_te * X_tr^T) + fused Top-k & voting
-            CUDA_CHECK(cudaEventRecord(ev_phase_start, 0));
+            // Kernel phase: center + test norms + cuBLAS SGEMM (-2 * X_te * X_tr^T) + fused Top-k & voting
+            CUDA_CHECK(cudaEventRecord(h->ev_phase_start, 0));
             compute_squared_norms_kernel<<<B, norm_tpb>>>(
-                d_x_test_batch, d_test_norms, B, h->n_features);
+                h->d_x_test_batch, h->d_feature_mean, h->d_test_norms, B, h->n_features);
             CUDA_CHECK(cudaGetLastError());
 
             CUBLAS_CHECK(cublasSgemm(
@@ -831,96 +947,82 @@ extern "C" int kudann_opt_v4_predict(
                 &alpha,
                 h->d_x_train,
                 h->n_features,
-                d_x_test_batch,
+                h->d_x_test_batch,
                 h->n_features,
                 &beta,
-                d_dist_batch,
+                h->d_dist_batch,
                 h->n_train));
 
             if (k == 1) {
                 topk_vote_k1_kernel<<<B, threads_per_block>>>(
-                    d_dist_batch,
+                    h->d_dist_batch,
                     h->d_train_norms,
-                    d_test_norms,
+                    h->d_test_norms,
                     h->d_y_train,
-                    d_y_pred_batch,
+                    h->d_y_pred_batch,
                     h->n_train,
                     B);
             } else if (k <= 16) {
                 topk_vote_small_k_kernel<16><<<B, threads_per_block>>>(
-                    d_dist_batch,
+                    h->d_dist_batch,
                     h->d_train_norms,
-                    d_test_norms,
+                    h->d_test_norms,
                     h->d_y_train,
-                    d_y_pred_batch,
+                    h->d_y_pred_batch,
                     h->n_train,
                     B,
                     h->n_classes,
                     k);
             } else if (k <= K_CHUNK) {
                 topk_vote_small_k_kernel<K_CHUNK><<<B, threads_per_block>>>(
-                    d_dist_batch,
+                    h->d_dist_batch,
                     h->d_train_norms,
-                    d_test_norms,
+                    h->d_test_norms,
                     h->d_y_train,
-                    d_y_pred_batch,
+                    h->d_y_pred_batch,
                     h->n_train,
                     B,
                     h->n_classes,
                     k);
             } else {
                 topk_vote_large_k_kernel<<<B, threads_per_block>>>(
-                    d_dist_batch,
+                    h->d_dist_batch,
                     h->d_train_norms,
-                    d_test_norms,
+                    h->d_test_norms,
                     h->d_y_train,
-                    d_y_pred_batch,
-                    d_votes_batch,
+                    h->d_y_pred_batch,
+                    h->d_votes_batch,
                     h->n_train,
                     B,
                     h->n_classes,
                     k);
             }
             CUDA_CHECK(cudaGetLastError());
-            CUDA_CHECK(cudaEventRecord(ev_phase_stop, 0));
-            CUDA_CHECK(cudaEventSynchronize(ev_phase_stop));
-            CUDA_CHECK(cudaDeviceSynchronize());
-            CUDA_CHECK(cudaEventElapsedTime(&phase_ms, ev_phase_start, ev_phase_stop));
+            CUDA_CHECK(cudaEventRecord(h->ev_phase_stop, 0));
+            CUDA_CHECK(cudaEventSynchronize(h->ev_phase_stop));
+            CUDA_CHECK(cudaEventElapsedTime(&phase_ms, h->ev_phase_start, h->ev_phase_stop));
             total_kernel_ms += static_cast<double>(phase_ms);
 
             // D2H for batch predictions
-            CUDA_CHECK(cudaEventRecord(ev_phase_start, 0));
+            CUDA_CHECK(cudaEventRecord(h->ev_phase_start, 0));
             CUDA_CHECK(cudaMemcpy(
                 h_y_batch,
-                d_y_pred_batch,
+                h->d_y_pred_batch,
                 static_cast<size_t>(B) * sizeof(int),
                 cudaMemcpyDeviceToHost));
-            CUDA_CHECK(cudaEventRecord(ev_phase_stop, 0));
-            CUDA_CHECK(cudaEventSynchronize(ev_phase_stop));
-            CUDA_CHECK(cudaEventElapsedTime(&phase_ms, ev_phase_start, ev_phase_stop));
+            CUDA_CHECK(cudaEventRecord(h->ev_phase_stop, 0));
+            CUDA_CHECK(cudaEventSynchronize(h->ev_phase_stop));
+            CUDA_CHECK(cudaEventElapsedTime(&phase_ms, h->ev_phase_start, h->ev_phase_stop));
             total_d2h_ms += static_cast<double>(phase_ms);
 
             ++num_batches;
         }
 
-        CUDA_CHECK(cudaFree(d_x_test_batch));
-        d_x_test_batch = nullptr;
-        CUDA_CHECK(cudaFree(d_test_norms));
-        d_test_norms = nullptr;
-        CUDA_CHECK(cudaFree(d_dist_batch));
-        d_dist_batch = nullptr;
-        CUDA_CHECK(cudaFree(d_y_pred_batch));
-        d_y_pred_batch = nullptr;
-        if (d_votes_batch != nullptr) {
-            CUDA_CHECK(cudaFree(d_votes_batch));
-            d_votes_batch = nullptr;
-        }
-
-        CUDA_CHECK(cudaEventRecord(ev_e2e_stop, 0));
-        CUDA_CHECK(cudaEventSynchronize(ev_e2e_stop));
+        CUDA_CHECK(cudaEventRecord(h->ev_e2e_stop, 0));
+        CUDA_CHECK(cudaEventSynchronize(h->ev_e2e_stop));
 
         float e2e_ms = 0.0f;
-        CUDA_CHECK(cudaEventElapsedTime(&e2e_ms, ev_e2e_start, ev_e2e_stop));
+        CUDA_CHECK(cudaEventElapsedTime(&e2e_ms, h->ev_e2e_start, h->ev_e2e_stop));
 
         if (h2d_time_s != nullptr) *h2d_time_s = total_h2d_ms / 1000.0;
         if (kernel_time_s != nullptr) *kernel_time_s = total_kernel_ms / 1000.0;
@@ -931,16 +1033,5 @@ extern "C" int kudann_opt_v4_predict(
     }
 
 cleanup:
-    if (d_x_test_batch != nullptr) cudaFree(d_x_test_batch);
-    if (d_test_norms != nullptr) cudaFree(d_test_norms);
-    if (d_dist_batch != nullptr) cudaFree(d_dist_batch);
-    if (d_y_pred_batch != nullptr) cudaFree(d_y_pred_batch);
-    if (d_votes_batch != nullptr) cudaFree(d_votes_batch);
-
-    if (ev_e2e_start != nullptr) cudaEventDestroy(ev_e2e_start);
-    if (ev_e2e_stop != nullptr) cudaEventDestroy(ev_e2e_stop);
-    if (ev_phase_start != nullptr) cudaEventDestroy(ev_phase_start);
-    if (ev_phase_stop != nullptr) cudaEventDestroy(ev_phase_stop);
-
     return ret_code;
 }

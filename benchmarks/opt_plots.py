@@ -47,11 +47,18 @@ BACKEND_STYLE: dict[str, dict[str, Any]] = {
         "linewidth": 1.7,
     },
     "sklearn_brute": {
-        "label": "sklearn (brute)",
+        "label": "sklearn (brute, n_jobs=1)",
         "color": "#111827",
         "marker": "P",
         "linestyle": "--",
         "linewidth": 1.9,
+    },
+    "sklearn_brute_mt": {
+        "label": "sklearn (brute, n_jobs=-1)",
+        "color": "#374151",
+        "marker": "p",
+        "linestyle": "-.",
+        "linewidth": 1.7,
     },
     "cuda_opt_v1_no_malloc_topk": {
         "label": "CUDA v1 (No-Malloc Top-k)",
@@ -150,15 +157,18 @@ def plot_fig1_paper_scaling_speedup(
 
     fig, (ax_lat, ax_base, ax_sk) = plt.subplots(1, 3, figsize=(17.2, 5.2))
 
-    # Panel 1: Log-scale E2E latency
-    plot_order = ("cpu_bubble", "cuda_baseline", "cpu", "sklearn_brute") + CUDA_OPT_ORDER
+    # Panel 1: Log-scale Wall-clock E2E latency
+    plot_order = ("cpu_bubble", "cuda_baseline", "cpu", "sklearn_brute", "sklearn_brute_mt") + CUDA_OPT_ORDER
     for key in plot_order:
         recs = grouped.get(key)
         if not recs:
             continue
         st = BACKEND_STYLE[key]
         xs = [r["n_samples"] for r in recs]
-        ys = [r["timing"]["end_to_end_time_s"]["median"] for r in recs]
+        ys = [
+            (r["timing"].get("wall_e2e_time_s") or r["timing"]["end_to_end_time_s"])["median"]
+            for r in recs
+        ]
         ax_lat.plot(
             xs,
             ys,
@@ -252,14 +262,15 @@ def plot_fig1_paper_scaling_speedup(
     if has_base:
         ax_base.legend(loc="lower right", bbox_to_anchor=(0.99, 0.08), framealpha=0.92, fontsize=7.6)
 
-    # Panel 3: Speedup over sklearn (brute)
-    for key in CUDA_OPT_ORDER + ("cpu",):
+    # Panel 3: Fair Wall-clock E2E Speedup over sklearn (brute, n_jobs=1)
+    for key in CUDA_OPT_ORDER + ("cpu", "sklearn_brute_mt"):
         recs = grouped.get(key)
         if not recs:
             continue
         xs, ys = [], []
         for r in recs:
-            sp = (r.get("speedup_vs_sklearn") or {}).get("e2e_median")
+            sp_dict = r.get("speedup_vs_sklearn") or {}
+            sp = sp_dict.get("wall_e2e_median") or sp_dict.get("e2e_median")
             if sp is not None:
                 xs.append(r["n_samples"])
                 ys.append(sp)
@@ -276,9 +287,9 @@ def plot_fig1_paper_scaling_speedup(
                 markersize=5.5,
             )
 
-    ax_sk.axhline(1.0, color="#111827", linestyle="--", linewidth=1.2, alpha=0.8, label="sklearn parity (1.0x)")
+    ax_sk.axhline(1.0, color="#111827", linestyle="--", linewidth=1.2, alpha=0.8, label="sklearn 1-thread (1.0x)")
     ax_sk.set_yscale("log")
-    ax_sk.set_title("E2E Speedup vs sklearn (brute)")
+    ax_sk.set_title("Wall-Clock E2E Speedup vs sklearn (n_jobs=1)")
     ax_sk.set_xlabel("Dataset Size (N samples)")
     ax_sk.set_ylabel("Speedup ($T_{\\mathrm{sklearn}} / T_{\\mathrm{opt}}$)")
     ax_sk.set_xticks(n_vals)
@@ -317,7 +328,7 @@ def plot_fig2_dim_sweep(
     dims = sorted({int(r["n_features"]) for r in records})
 
     fig, (ax_k, ax_e2e) = plt.subplots(1, 2, figsize=(13.6, 5.1))
-    plot_order = ("cpu", "sklearn_brute") + CUDA_OPT_ORDER
+    plot_order = ("cpu", "sklearn_brute", "sklearn_brute_mt") + CUDA_OPT_ORDER
 
     for key in plot_order:
         recs = grouped.get(key)
@@ -432,7 +443,7 @@ def plot_fig3_k_sweep(
     ks = sorted({int(r["k"]) for r in records})
 
     fig, (ax_k, ax_e2e) = plt.subplots(1, 2, figsize=(13.6, 5.1))
-    plot_order = ("cpu", "sklearn_brute") + CUDA_OPT_ORDER
+    plot_order = ("cpu", "sklearn_brute", "sklearn_brute_mt") + CUDA_OPT_ORDER
 
     for key in plot_order:
         recs = grouped.get(key)
@@ -537,7 +548,7 @@ def plot_fig4_large_n_and_breakdown(
     fig, (ax_scale, ax_brk) = plt.subplots(1, 2, figsize=(13.8, 5.2))
 
     # Panel 1: Large-N E2E scaling (solid) + Kernel (dotted for GPU)
-    plot_order = ("cpu", "sklearn_brute") + CUDA_OPT_ORDER
+    plot_order = ("cpu", "sklearn_brute", "sklearn_brute_mt") + CUDA_OPT_ORDER
     for key in plot_order:
         recs = grouped.get(key)
         if not recs:
@@ -632,7 +643,7 @@ def plot_fig4_large_n_and_breakdown(
         ovh_arr,
         width=0.55,
         bottom=h2d_arr + kern_arr + d2h_arr,
-        label="Alloc / Batch / Launch Overhead",
+        label="Batch / Sync / Launch Overhead",
         color="#9ca3af",
     )
 
@@ -707,6 +718,14 @@ def generate_opt_figures(
     if reg_d.is_file():
         outputs["opt_fig4_large_n_and_breakdown"] = str(
             plot_fig4_large_n_and_breakdown(reg_d, fig_dir / "opt_fig4_large_n_and_breakdown.png")
+        )
+
+    ablation_json = res_dir / "opt_ablation_w1_w2_w3.json"
+    if ablation_json.is_file():
+        from benchmarks.ablation import plot_ablation_figure
+
+        outputs["opt_fig5_ablation_w1_w2_w3"] = str(
+            plot_ablation_figure(ablation_json, fig_dir / "opt_fig5_ablation_w1_w2_w3.png")
         )
 
     if not outputs:

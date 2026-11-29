@@ -1,21 +1,34 @@
 # KudaNN — Song song hóa & Tối ưu hóa thuật toán K-Nearest Neighbors trên CUDA
 
-Dự án cài đặt, tái hiện thực nghiệm và nghiên cứu tối ưu hóa hiệu năng trên GPU CUDA cho thuật toán **K-Nearest Neighbors (KNN)**, dựa trên bài báo gốc *Paralleled K-Nearest Neighbors Algorithm* (ENSIAS – University Mohamed V, mô hình PRAM CREW trên CUDA).
+Dự án cài đặt, tái hiện thực nghiệm và nghiên cứu tối ưu hóa hiệu năng trên GPU CUDA cho thuật toán **K-Nearest Neighbors (KNN)**, dựa trên bài báo gốc:
+
+> **Tham chiếu bài báo:** *Paralleled K-Nearest Neighbors Algorithm* — ENSIAS (Mohammed V University in Rabat), mô hình song song PRAM CREW trên GPU CUDA (Listing 3 baseline, bộ dữ liệu chuẩn từ `N = 728..11648` và khảo sát `threads/block = 16..256` tại `N = 7111`).
 
 ---
 
-## Mục tiêu dự án
+## Mục tiêu & Báo cáo Kết quả Chính
 
-1. **Cài đặt thuật toán nền (Baseline):**
-   * Xây dựng **KNN tuần tự trên CPU** (`src/cpu/`) và **KudaNN trên CUDA/GPU** sát với bài báo gốc (`src/cuda_baseline/`).
-   * Đóng gói sau một giao diện Python thống nhất (`src/common/`) giúp dễ dàng mở rộng thêm các độ đo khoảng cách khác (như DTW, Manhattan, Cosine…) và so sánh các biến thể tối ưu.
-2. **Tái hiện kết quả bài báo & Bộ benchmark tái sử dụng:**
-   * Kiểm chứng tính chính xác giữa CPU KNN, KudaNN và `scikit-learn` trên bộ dữ liệu **Iris** cũng như các tập dữ liệu tổng hợp.
-   * Tái hiện đầy đủ các thực nghiệm trong bài báo gốc (`benchmarks/`): so sánh CPU vs GPU theo kích thước mẫu (`728, 2912, 3751, 5824, 7111, 11648` ở `256` threads/block) và khảo sát cấu hình số threads/block (`16, 32, 64, 128, 256` trên `7111` mẫu).
-   * Đối chiếu biểu đồ, tốc độ tăng tốc ($T_{\text{seq}} / T_{\text{cuda}}$) và kết luận với bài báo gốc (`reports/paper_reproduction/`).
-3. **Phân tích điểm nghẽn & Tối ưu hóa KudaNN trên CUDA (Trọng tâm chính):**
-   * Phân tích nguyên nhân gây nút thắt cổ chai ở kernel gốc (`malloc`/`free` trong kernel, Bubble Sort $O(N^2)$, tính `sqrtf` dư thừa, truy cập bộ nhớ toàn cục chưa coalesced, mức song song hóa 1 thread/điểm test).
-   * Thiết kế, cài đặt các biến thể tối ưu độc lập (`src/cuda_opt/`), benchmark công bằng (tách riêng thời gian kernel và end-to-end H2D + kernel + D2H) và giải thích chi tiết lý do tăng tốc hoặc suy giảm hiệu năng (`reports/cuda_optimization/`).
+1. **Cài đặt nền (Baseline) & Giao diện Thống nhất:**
+   * **Sequential CPU KNN** ([`src/cpu/`](src/cpu/)) bằng C++17 (`bubble` và `partial_sort`) + **KudaNN CUDA Baseline** ([`src/cuda_baseline/`](src/cuda_baseline/)) bám sát Listing 3 của bài báo gốc.
+   * Đóng gói sau giao diện [`BaseKNN`](src/common/interface.py) thống nhất. *(Lưu ý phạm vi: tham số `metric` hiện hỗ trợ `"euclidean"` — hoặc khoảng cách bình phương tương đương thứ tự trên các kernel tối ưu GPU; kiến trúc `BaseKNN` đã sẵn sàng mở rộng cho Cosine, Manhattan, DTW…)*
+2. **Tái hiện thực nghiệm bài báo ([Báo cáo Giai đoạn 2](reports/paper_reproduction/README.md)):**
+   * Kiểm chứng đối chiếu `100%` parity với `scikit-learn` trên Iris và tập dữ liệu tổng hợp (`125` test cases tự động).
+   * Tái hiện đầy đủ các thí nghiệm scaling `728..11648` (`256` tpb) và thread-block sweep `16..256` trên `N = 7111`.
+3. **Phân tích điểm nghẽn & Tối ưu hóa CUDA chuyên sâu ([Báo cáo Giai đoạn 3](reports/cuda_optimization/README.md)):**
+   * Nghiên cứu Ablation (`W3 → W1 → W2`) và phát triển **4 biến thể tối ưu độc lập** (`v1_no_malloc_topk`, `v2_shared_mem_tiling`, `v3_2d_parallel_distance`, `v4_gemm_distance` với bộ đệm persistent + mean-centering).
+   * Đánh giá xen kẽ `15` lượt lặp với phép đo **`wall_e2e`** (cùng ranh giới thời gian Python `predict()` với `sklearn` ở cả `n_jobs=1` và `n_jobs=-1`) kèm `Median`, `IQR` và `Min`.
+
+### Tóm tắt Kết quả Kiểm chứng trên RTX 4050 (`sm_89`, `wall_e2e`)
+
+| Chế độ thử nghiệm | Cấu hình | Biến thể nhanh nhất | `wall_e2e` Median (ms) | Tăng tốc vs `sklearn (n_jobs=1)` | Tham chiếu |
+| :--- | :--- | :--- | :---: | :---: | :--- |
+| **Iris** | `N=150`, `D=4`, `k=3` | **`cpu (partial_sort)`** | `0.0877` | **`8.33x`** *(tránh overhead GPU)* | [`opt_regime_a_iris.json`](benchmarks/results/opt_regime_a_iris.json) |
+| **Paper Scaling** | `N=11648`, `D=5`, `k=3` | **`cuda_opt_v3`** | `1.7218` | **`11.21x`** *(`34,485x` e2e vs `cuda_baseline`\*)* | [`opt_regime_a_paper_scaling.json`](benchmarks/results/opt_regime_a_paper_scaling.json) |
+| **High-Dimension** | `N=11648`, `D=128`, `k=3` | **`cuda_opt_v4`** (`cuBLAS` + cache) | `3.8578` | **`15.88x`** *(`16.36x` vs `n_jobs=-1`)* | [`opt_regime_b_dim_sweep.json`](benchmarks/results/opt_regime_b_dim_sweep.json) |
+| **Large-$k$ Sweep** | `N=7111`, `D=5`, `k=63` | **`cuda_opt_v4`** | `2.9426` | **`8.46x`** *(`9.84x` vs `n_jobs=-1`)* | [`opt_regime_c_k_sweep.json`](benchmarks/results/opt_regime_c_k_sweep.json) |
+| **Large-$N$ (6 GiB VRAM)** | `N=50000`, `D=16`, `k=5` | **`cuda_opt_v2`** (`3.24 MiB` VRAM) | `20.8498` | **`13.17x`** *(`99.5x` vs `cpu partial_sort`)* | [`opt_regime_d_large_n.json`](benchmarks/results/opt_regime_d_large_n.json) |
+
+*\*Ghi chú Ablation: Thực nghiệm tách biến ([`opt_ablation_w1_w2_w3.json`](benchmarks/results/opt_ablation_w1_w2_w3.json)) chứng minh `2,183x`–`5,897x` mức tăng tốc so với `cuda_baseline` đến từ việc thay Bubble Sort $O(N^2)$ bằng Max-Heap $O(N \log k)$ (`W2`), trong khi tăng tốc GPU thuần túy được đo trung thực so với `sklearn (brute)`.*
 
 ---
 
@@ -24,27 +37,29 @@ Dự án cài đặt, tái hiện thực nghiệm và nghiên cứu tối ưu h�
 ```text
 KudaNN/
 ├── README.md                       # Tài liệu giới thiệu dự án
+├── LICENSE                         # Giấy phép MIT License
 ├── AGENTS.md                       # Quy tắc làm việc & điều phối AI agents
-├── pyproject.toml                  # Cấu hình project & pytest
+├── pyproject.toml                  # Cấu hình project & pytest (addopts mặc định CPU)
 ├── requirements.txt                # Thư viện Python (NumPy, scikit-learn, Matplotlib, Pytest...)
+├── requirements-lock.txt           # Danh sách gói cố định phiên bản (.venv lock) để tái lập môi trường
 ├── requirements-cuda.txt           # Bộ CUDA 13.3 toolchain cài gọn trong .venv (nvcc, cuBLAS...)
 ├── src/
-│   ├── common/                     # Giao diện BaseKNN thống nhất, bộ tạo dữ liệu, registry, helper build CUDA
-│   ├── cpu/                        # KNN tuần tự trên CPU
+│   ├── common/                     # BaseKNN, tạo dữ liệu, registry, build CUDA tự nhận diện arch + flock
+│   ├── cpu/                        # KNN tuần tự trên CPU (C++17)
 │   ├── cuda_baseline/              # KudaNN nền bám sát Listing 3 của bài báo gốc
-│   └── cuda_opt/                   # Các biến thể tối ưu hóa CUDA độc lập
-├── benchmarks/                     # Bộ benchmark tái sử dụng, script vẽ biểu đồ & kết quả CSV/JSON
-├── tests/                          # Bộ kiểm thử tính đúng đắn & đối chiếu với scikit-learn
+│   └── cuda_opt/                   # 4 biến thể tối ưu hóa CUDA độc lập (v1..v4)
+├── benchmarks/                     # Bộ benchmark tái sử dụng, ablation, script vẽ biểu đồ & CSV/JSON
+├── tests/                          # 125 kiểm thử đúng đắn & đối chiếu scikit-learn (tự skip GPU nếu thiếu)
 └── reports/
     ├── paper_reproduction/         # Báo cáo & biểu đồ tái hiện bài báo gốc
-    └── cuda_optimization/          # Báo cáo phân tích điểm nghẽn & so sánh các hướng tối ưu CUDA
+    └── cuda_optimization/          # Báo cáo phân tích điểm nghẽn, ablation & so sánh 4 biến thể CUDA
 ```
 
 ---
 
 ## Yêu cầu môi trường & Cài đặt
 
-Dự án được kiểm thử trên **Ubuntu (WSL2)** với GPU **NVIDIA GeForce RTX 4050 Laptop GPU** (`6 GiB VRAM`, kiến trúc `sm_89`, CUDA driver `13.3`).
+Dự án được kiểm thử trên **Ubuntu (WSL2)** với GPU **NVIDIA GeForce RTX 4050 Laptop GPU** (`6141 MiB VRAM`, kiến trúc `sm_89`, CUDA `13.3`).
 
 ### 1. Tạo môi trường ảo Python và cài thư viện
 
@@ -52,6 +67,8 @@ Dự án được kiểm thử trên **Ubuntu (WSL2)** với GPU **NVIDIA GeForc
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+# Hoặc dùng phiên bản khóa chặt để tái lập chính xác môi trường đã kiểm chứng:
+# pip install -r requirements-lock.txt
 ```
 
 ### 2. Cài đặt CUDA Toolkit (`nvcc` & `cuBLAS`)
@@ -67,19 +84,44 @@ Bạn có thể chọn **một trong hai** cách sau:
   sudo apt update && sudo apt install -y cuda-toolkit
   ```
 
-Module `src/common/cuda_build.py` sẽ tự động tìm `nvcc`, thư viện `libcudart` và `libcublas` từ hệ thống hoặc từ `.venv`. Có thể ghi đè kiến trúc GPU mục tiêu qua biến môi trường `KUDANN_CUDA_ARCH` (mặc định `sm_89`).
+Module [`src/common/cuda_build.py`](src/common/cuda_build.py) tự động phát hiện kiến trúc GPU qua `detect_cuda_arch()` (có thể ghi đè qua biến môi trường `KUDANN_CUDA_ARCH`, mặc định `sm_89`), kiểm tra hash tệp nguồn qua `.buildmeta` và biên dịch an toàn đa tiến trình bằng `fcntl.flock` + thay thế nguyên tử `.so`.
 
 ---
 
-## Chạy kiểm thử nhanh
+## Chạy kiểm thử & Benchmark
+
+### Kiểm thử đúng đắn
 
 ```bash
 source .venv/bin/activate
+# Mặc định kiểm tra CPU và tự động bỏ qua test GPU nếu máy không có GPU:
 pytest tests/ -v
+
+# Bắt buộc đầy đủ toàn bộ 6 backend (125 test cases):
+pytest tests/ -v \
+  --require-backend=cpu \
+  --require-backend=cuda_baseline \
+  --require-backend=cuda_opt_v1_no_malloc_topk \
+  --require-backend=cuda_opt_v2_shared_mem_tiling \
+  --require-backend=cuda_opt_v3_2d_parallel_distance \
+  --require-backend=cuda_opt_v4_gemm_distance
 ```
 
-Để yêu cầu kiểm thử bắt buộc có sẵn các backend cụ thể (ví dụ `cpu` và `cuda_baseline`):
+### Chạy Benchmark & Ablation
 
 ```bash
-pytest tests/ -v --require-backend=cpu --require-backend=cuda_baseline
+# Chạy nhanh kiểm tra smoke:
+python -m benchmarks.opt_suite --smoke --output-dir /tmp/kudann_smoke
+python -m benchmarks.ablation --smoke --output-dir /tmp/kudann_ablation_smoke
+
+# Chạy đầy đủ benchmark xen kẽ 15 lượt + ablation + xuất biểu đồ:
+python -m benchmarks.ablation
+python -m benchmarks.opt_suite
+python -m benchmarks.opt_plots
 ```
+
+---
+
+## Giấy phép
+
+Phát hành theo giấy phép **MIT License** — xem chi tiết tại [`LICENSE`](LICENSE).

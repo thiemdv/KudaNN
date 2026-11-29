@@ -1,8 +1,8 @@
 """Zero-collision backend discovery registry for all KudaNN implementations.
 
-Each lane implements a `knn.py` module inside its own folder and registers its
+Each backend implements a `knn.py` module inside its own folder and registers its
 BaseKNN subclass via `register_backend(name, cls)` (or exposes `KNN_CLASS`).
-This lets parallel swarm workers add backends without ever editing a shared file.
+This allows adding new distance metrics or optimization variants without editing shared code.
 """
 
 from __future__ import annotations

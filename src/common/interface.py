@@ -1,6 +1,6 @@
-"""Frozen unified KNN interface shared across baseline, benchmarks, metrics, and CUDA optimizations.
+"""Unified KNN interface shared across baseline, benchmarks, metrics, and CUDA optimizations.
 
-Workers MUST NOT break public signatures in this module.
+Public signatures in this module are shared across all backends and benchmark runners.
 """
 
 from __future__ import annotations
@@ -51,6 +51,8 @@ def validate_knn_inputs(
 
     if X_tr.ndim != 2 or X_tr.shape[0] == 0 or X_tr.shape[1] == 0:
         raise ValueError(f"X_train must be a non-empty 2D array, got shape {X_tr.shape}")
+    if not np.all(np.isfinite(X_tr)):
+        raise ValueError("X_train contains NaN or Inf values.")
     if y_tr.ndim != 1 or y_tr.shape[0] != X_tr.shape[0]:
         raise ValueError(
             f"y_train must be 1D with length matching X_train ({X_tr.shape[0]}), got shape {y_tr.shape}"
@@ -67,6 +69,8 @@ def validate_knn_inputs(
             raise ValueError(
                 f"Feature mismatch: X_train has {X_tr.shape[1]} features, X_test has {X_te.shape[1]}"
             )
+        if not np.all(np.isfinite(X_te)):
+            raise ValueError("X_test contains NaN or Inf values.")
 
     return X_tr, y_tr, X_te
 

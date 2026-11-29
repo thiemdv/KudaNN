@@ -181,15 +181,20 @@ def collect_system_metadata(
 
 
 def compute_timing_stats(values: Sequence[float]) -> dict[str, float]:
-    """Compute median, mean, sample std, min, and max for a non-empty timing series."""
+    """Compute median, mean, sample std, IQR (q75-q25), min, and max for a timing series."""
     if not values:
         raise ValueError("Cannot compute timing stats on an empty sequence.")
     arr = np.asarray(values, dtype=np.float64)
     ddof = 1 if arr.size > 1 else 0
+    q25 = float(np.percentile(arr, 25))
+    q75 = float(np.percentile(arr, 75))
     return {
         "median": float(np.median(arr)),
         "mean": float(np.mean(arr)),
         "std": float(np.std(arr, ddof=ddof)),
+        "q25": q25,
+        "q75": q75,
+        "iqr": float(q75 - q25),
         "min": float(np.min(arr)),
         "max": float(np.max(arr)),
     }
@@ -218,9 +223,11 @@ def benchmark_sklearn_reference(
     k: int = 3,
     repeats: int = 5,
     warmup_runs: int = 1,
+    n_jobs: int = 1,
+    label: str | None = None,
 ) -> tuple[np.ndarray, dict[str, Any]]:
     """Run scikit-learn brute-force Euclidean KNN as correctness and CPU reference."""
-    model = KNeighborsClassifier(n_neighbors=k, metric="euclidean", algorithm="brute")
+    model = KNeighborsClassifier(n_neighbors=k, metric="euclidean", algorithm="brute", n_jobs=n_jobs)
     t_fit_start = time.perf_counter()
     model.fit(X_train, y_train)
     fit_time_s = time.perf_counter() - t_fit_start
@@ -240,10 +247,12 @@ def benchmark_sklearn_reference(
     accuracy = float(np.mean(preds == y_test)) if y_test is not None else None
     e2e_stats = compute_timing_stats(e2e_samples)
     zero_stats = compute_timing_stats([0.0] * repeats)
+    backend_id = "sklearn_brute" if n_jobs == 1 else "sklearn_brute_mt"
+    default_label = "sklearn (brute)" if n_jobs == 1 else f"sklearn (brute, n_jobs={n_jobs})"
 
     record: dict[str, Any] = {
-        "backend": "sklearn_brute",
-        "label": "sklearn (brute)",
+        "backend": backend_id,
+        "label": label or default_label,
         "k": int(k),
         "metric": "euclidean",
         "threads_per_block": 1,
@@ -264,16 +273,21 @@ def benchmark_sklearn_reference(
         "timing": {
             "kernel_time_s": e2e_stats,
             "end_to_end_time_s": e2e_stats,
+            "wall_e2e_time_s": e2e_stats,
             "h2d_time_s": zero_stats,
             "d2h_time_s": zero_stats,
         },
         "raw_repeats": {
             "kernel_time_s": list(e2e_samples),
             "end_to_end_time_s": list(e2e_samples),
+            "wall_e2e_time_s": list(e2e_samples),
             "h2d_time_s": [0.0] * repeats,
             "d2h_time_s": [0.0] * repeats,
         },
-        "backend_metadata": {"algorithm": "sklearn.neighbors.KNeighborsClassifier(algorithm='brute')"},
+        "backend_metadata": {
+            "algorithm": "sklearn.neighbors.KNeighborsClassifier(algorithm='brute')",
+            "n_jobs": int(n_jobs),
+        },
     }
     return preds, record
 
@@ -317,10 +331,13 @@ def benchmark_backend(
         kernel_runs: list[float] = []
         d2h_runs: list[float] = []
         e2e_runs: list[float] = []
+        wall_runs: list[float] = []
         last_result: PredictResult | None = None
 
         for _ in range(repeats):
+            t_wall0 = time.perf_counter()
             res = model.predict_with_timing(X_test)
+            wall_elapsed = time.perf_counter() - t_wall0
             if last_result is not None and not np.array_equal(res.predictions, last_result.predictions):
                 raise RuntimeError(
                     f"Non-deterministic predictions across repeats for backend={model.backend_name}"
@@ -330,6 +347,7 @@ def benchmark_backend(
             kernel_runs.append(float(res.timing.kernel_time_s))
             d2h_runs.append(float(res.timing.d2h_time_s))
             e2e_runs.append(float(res.timing.end_to_end_time_s))
+            wall_runs.append(float(wall_elapsed))
 
         assert last_result is not None
         preds = np.asarray(last_result.predictions)
@@ -380,12 +398,14 @@ def benchmark_backend(
             "timing": {
                 "kernel_time_s": compute_timing_stats(kernel_runs),
                 "end_to_end_time_s": compute_timing_stats(e2e_runs),
+                "wall_e2e_time_s": compute_timing_stats(wall_runs),
                 "h2d_time_s": compute_timing_stats(h2d_runs),
                 "d2h_time_s": compute_timing_stats(d2h_runs),
             },
             "raw_repeats": {
                 "kernel_time_s": kernel_runs,
                 "end_to_end_time_s": e2e_runs,
+                "wall_e2e_time_s": wall_runs,
                 "h2d_time_s": h2d_runs,
                 "d2h_time_s": d2h_runs,
             },

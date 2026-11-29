@@ -1,0 +1,9 @@
+n_samples,n_train,n_test,step_id,label,repeats,mismatches_vs_sklearn,kernel_median_ms,kernel_iqr_ms,kernel_min_ms,e2e_median_ms,cumulative_speedup_vs_a0,incremental_speedup_vs_prev
+2912,2329,583,A0_baseline,A0: Baseline (malloc + sqrtf + Bubble),3,0,1411.1056,3.6920,1408.4844,1412.6521,1.0000,1.0000
+2912,2329,583,A1_no_sqrtf,A1: -W3 (no sqrtf),3,0,1409.7633,3.5768,1406.6862,1411.7136,1.0010,1.0010
+2912,2329,583,A2_no_malloc,A2: -W3 -W1 (prealloc global buf),3,0,1323.4288,1.3389,1321.7269,1327.1536,1.0662,1.0652
+2912,2329,583,A3_topk_heap,A3: -W3 -W1 -W2 (local Max-Heap Top-k),3,0,0.6062,0.0154,0.6011,1.6733,2327.7580,2183.1265
+7111,5688,1423,A0_baseline,A0: Baseline (malloc + sqrtf + Bubble),2,0,10098.1582,3.0098,10095.1484,10100.8359,1.0000,1.0000
+7111,5688,1423,A1_no_sqrtf,A1: -W3 (no sqrtf),2,0,10097.7080,8.6680,10089.0400,10100.3555,1.0000,1.0000
+7111,5688,1423,A2_no_malloc,A2: -W3 -W1 (prealloc global buf),2,0,8845.8169,0.3921,8845.4248,8851.0249,1.1416,1.1415
+7111,5688,1423,A3_topk_heap,A3: -W3 -W1 -W2 (local Max-Heap Top-k),2,0,1.5001,0.0184,1.4817,2.6627,6731.7465,5896.8968

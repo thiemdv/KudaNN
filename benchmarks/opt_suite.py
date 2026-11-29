@@ -27,10 +27,10 @@ import numpy as np
 
 from benchmarks.runner import (
     DEFAULT_RESULTS_DIR,
-    benchmark_backend,
-    benchmark_sklearn_reference,
     collect_system_metadata,
+    compute_timing_stats,
 )
+from sklearn.neighbors import KNeighborsClassifier
 from src.common import (
     PAPER_SAMPLE_SIZES,
     find_cuda_toolchain,
@@ -99,6 +99,7 @@ OPT_CSV_FIELDNAMES: tuple[str, ...] = (
     "kernel_median_s",
     "kernel_mean_s",
     "kernel_std_s",
+    "kernel_iqr_s",
     "kernel_min_s",
     "kernel_max_s",
     "h2d_median_s",
@@ -114,14 +115,24 @@ OPT_CSV_FIELDNAMES: tuple[str, ...] = (
     "e2e_median_s",
     "e2e_mean_s",
     "e2e_std_s",
+    "e2e_iqr_s",
     "e2e_min_s",
     "e2e_max_s",
+    "wall_e2e_median_s",
+    "wall_e2e_mean_s",
+    "wall_e2e_std_s",
+    "wall_e2e_iqr_s",
+    "wall_e2e_min_s",
+    "wall_e2e_max_s",
     "speedup_vs_cuda_baseline_kernel_median",
     "speedup_vs_cuda_baseline_kernel_mean",
     "speedup_vs_cuda_baseline_e2e_median",
     "speedup_vs_cuda_baseline_e2e_mean",
     "speedup_vs_sklearn_kernel_median",
     "speedup_vs_sklearn_e2e_median",
+    "speedup_vs_sklearn_wall_e2e_median",
+    "speedup_vs_sklearn_mt_e2e_median",
+    "speedup_vs_sklearn_mt_wall_e2e_median",
     "speedup_vs_cpu_partial_kernel_median",
     "speedup_vs_cpu_partial_e2e_median",
     "estimated_peak_vram_mb",
@@ -552,6 +563,7 @@ def _compute_speedups(
     *,
     baseline_rec: dict[str, Any] | None,
     sklearn_rec: dict[str, Any] | None,
+    sklearn_mt_rec: dict[str, Any] | None,
     cpu_partial_rec: dict[str, Any] | None,
 ) -> None:
     t = rec["timing"]
@@ -559,6 +571,7 @@ def _compute_speedups(
     k_mean = t["kernel_time_s"]["mean"]
     e_med = t["end_to_end_time_s"]["median"]
     e_mean = t["end_to_end_time_s"]["mean"]
+    w_med = (t.get("wall_e2e_time_s") or t["end_to_end_time_s"])["median"]
 
     if baseline_rec is not None:
         bt = baseline_rec["timing"]
@@ -573,14 +586,27 @@ def _compute_speedups(
 
     if sklearn_rec is not None:
         st = sklearn_rec["timing"]
+        sw_med = (st.get("wall_e2e_time_s") or st["end_to_end_time_s"])["median"]
         rec["speedup_vs_sklearn"] = {
             "kernel_median": _safe_ratio(st["end_to_end_time_s"]["median"], k_med),
             "kernel_mean": _safe_ratio(st["end_to_end_time_s"]["mean"], k_mean),
             "e2e_median": _safe_ratio(st["end_to_end_time_s"]["median"], e_med),
             "e2e_mean": _safe_ratio(st["end_to_end_time_s"]["mean"], e_mean),
+            "wall_e2e_median": _safe_ratio(sw_med, w_med),
         }
     else:
         rec["speedup_vs_sklearn"] = None
+
+    if sklearn_mt_rec is not None:
+        smt = sklearn_mt_rec["timing"]
+        smw_med = (smt.get("wall_e2e_time_s") or smt["end_to_end_time_s"])["median"]
+        rec["speedup_vs_sklearn_mt"] = {
+            "kernel_median": _safe_ratio(smt["end_to_end_time_s"]["median"], k_med),
+            "e2e_median": _safe_ratio(smt["end_to_end_time_s"]["median"], e_med),
+            "wall_e2e_median": _safe_ratio(smw_med, w_med),
+        }
+    else:
+        rec["speedup_vs_sklearn_mt"] = None
 
     if cpu_partial_rec is not None:
         ct = cpu_partial_rec["timing"]
@@ -610,7 +636,7 @@ def _estimate_vram_safety(
     unbatched_dist_bytes = n_test * n_train * 4
     base_io_bytes = (n_train * n_features * 4) + (n_train * 4) + (n_test * n_features * 4) + (n_test * 4)
 
-    if backend_name in ("sklearn_brute", "cpu"):
+    if backend_name in ("sklearn_brute", "sklearn_brute_mt", "cpu"):
         est_bytes = 0
     elif backend_name == "cuda_opt_v1_no_malloc_topk":
         scratch = (n_test * k * 8) if k > 32 else 0
@@ -657,8 +683,10 @@ def _record_to_opt_csv_row(
     timing = rec["timing"]
     sp_base = rec.get("speedup_vs_cuda_baseline") or {}
     sp_sk = rec.get("speedup_vs_sklearn") or {}
+    sp_sk_mt = rec.get("speedup_vs_sklearn_mt") or {}
     sp_cpu = rec.get("speedup_vs_cpu_partial") or {}
     vram = rec.get("vram_safety") or {}
+    wall_t = timing.get("wall_e2e_time_s") or timing["end_to_end_time_s"]
 
     def _fmt_opt(val: Any, fmt: str = ".6f") -> str:
         if val is None:
@@ -692,6 +720,7 @@ def _record_to_opt_csv_row(
         "kernel_median_s": f"{timing['kernel_time_s']['median']:.9f}",
         "kernel_mean_s": f"{timing['kernel_time_s']['mean']:.9f}",
         "kernel_std_s": f"{timing['kernel_time_s']['std']:.9f}",
+        "kernel_iqr_s": f"{timing['kernel_time_s'].get('iqr', 0.0):.9f}",
         "kernel_min_s": f"{timing['kernel_time_s']['min']:.9f}",
         "kernel_max_s": f"{timing['kernel_time_s']['max']:.9f}",
         "h2d_median_s": f"{timing['h2d_time_s']['median']:.9f}",
@@ -707,14 +736,24 @@ def _record_to_opt_csv_row(
         "e2e_median_s": f"{timing['end_to_end_time_s']['median']:.9f}",
         "e2e_mean_s": f"{timing['end_to_end_time_s']['mean']:.9f}",
         "e2e_std_s": f"{timing['end_to_end_time_s']['std']:.9f}",
+        "e2e_iqr_s": f"{timing['end_to_end_time_s'].get('iqr', 0.0):.9f}",
         "e2e_min_s": f"{timing['end_to_end_time_s']['min']:.9f}",
         "e2e_max_s": f"{timing['end_to_end_time_s']['max']:.9f}",
+        "wall_e2e_median_s": f"{wall_t['median']:.9f}",
+        "wall_e2e_mean_s": f"{wall_t['mean']:.9f}",
+        "wall_e2e_std_s": f"{wall_t['std']:.9f}",
+        "wall_e2e_iqr_s": f"{wall_t.get('iqr', 0.0):.9f}",
+        "wall_e2e_min_s": f"{wall_t['min']:.9f}",
+        "wall_e2e_max_s": f"{wall_t['max']:.9f}",
         "speedup_vs_cuda_baseline_kernel_median": _fmt_opt(sp_base.get("kernel_median"), ".4f"),
         "speedup_vs_cuda_baseline_kernel_mean": _fmt_opt(sp_base.get("kernel_mean"), ".4f"),
         "speedup_vs_cuda_baseline_e2e_median": _fmt_opt(sp_base.get("e2e_median"), ".4f"),
         "speedup_vs_cuda_baseline_e2e_mean": _fmt_opt(sp_base.get("e2e_mean"), ".4f"),
         "speedup_vs_sklearn_kernel_median": _fmt_opt(sp_sk.get("kernel_median"), ".4f"),
         "speedup_vs_sklearn_e2e_median": _fmt_opt(sp_sk.get("e2e_median"), ".4f"),
+        "speedup_vs_sklearn_wall_e2e_median": _fmt_opt(sp_sk.get("wall_e2e_median"), ".4f"),
+        "speedup_vs_sklearn_mt_e2e_median": _fmt_opt(sp_sk_mt.get("e2e_median"), ".4f"),
+        "speedup_vs_sklearn_mt_wall_e2e_median": _fmt_opt(sp_sk_mt.get("wall_e2e_median"), ".4f"),
         "speedup_vs_cpu_partial_kernel_median": _fmt_opt(sp_cpu.get("kernel_median"), ".4f"),
         "speedup_vs_cpu_partial_e2e_median": _fmt_opt(sp_cpu.get("e2e_median"), ".4f"),
         "estimated_peak_vram_mb": _fmt_opt(vram.get("estimated_peak_vram_mb"), ".3f"),
@@ -765,7 +804,10 @@ def _evaluate_dataset_point(
     stage2_refs: dict[tuple[str, int, int, int, int, str], dict[str, Any]],
     check_vram: bool = False,
 ) -> list[dict[str, Any]]:
-    """Run sklearn + cpu(partial_sort) + cuda_opt_v1..v4 on one (X_train, X_test) split."""
+    """Run interleaved round-robin timing across sklearn (1t & mt), cpu (partial_sort), and v1..v4."""
+    import math
+    import time
+
     n_train = int(X_train.shape[0])
     n_test = int(X_test.shape[0])
     n_samples = n_train + n_test
@@ -777,71 +819,246 @@ def _evaluate_dataset_point(
     cuda_base_ref = stage2_refs.get(ref_key_base)
     cpu_bubble_ref = stage2_refs.get(ref_key_cpu)
 
-    sk_preds, sk_rec = benchmark_sklearn_reference(
-        X_train,
-        y_train,
-        X_test,
-        y_test,
-        k=k,
-        repeats=repeats,
-        warmup_runs=1,
-    )
-    sk_rec["dataset"] = dataset_name
-    sk_rec["n_samples"] = n_samples
-    sk_rec["source"] = "measured"
+    # Contestants list: (key, backend_id, label, is_sklearn, n_jobs, model_factory)
+    contestants_spec: list[dict[str, Any]] = [
+        {
+            "key": "sklearn_brute",
+            "backend": "sklearn_brute",
+            "label": "sklearn (brute, n_jobs=1)",
+            "kind": "sklearn",
+            "n_jobs": 1,
+            "target_repeats": repeats,
+        },
+        {
+            "key": "sklearn_brute_mt",
+            "backend": "sklearn_brute_mt",
+            "label": "sklearn (brute, n_jobs=-1)",
+            "kind": "sklearn",
+            "n_jobs": -1,
+            "target_repeats": repeats,
+        },
+    ]
+    for backend_name, label, extra_kw in OPT_BACKENDS:
+        cpu_cap = min(repeats, 5) if (backend_name == "cpu" and n_samples >= 20000) else repeats
+        contestants_spec.append(
+            {
+                "key": backend_name,
+                "backend": backend_name,
+                "label": label,
+                "kind": "baseknn",
+                "cls": get_backend(backend_name),
+                "extra_kw": extra_kw,
+                "target_repeats": cpu_cap,
+            }
+        )
 
-    point_records: list[dict[str, Any]] = [sk_rec]
-    cpu_partial_preds: np.ndarray | None = None
+    fitted_objs: dict[str, Any] = {}
+    fit_times: dict[str, float] = {}
+    vram_snapshots: dict[str, dict[str, Any]] = {}
+    runs: dict[str, dict[str, list[float]]] = {
+        c["key"]: {"h2d": [], "kernel": [], "d2h": [], "e2e": [], "wall": []}
+        for c in contestants_spec
+    }
+    last_preds: dict[str, np.ndarray] = {}
+    last_meta: dict[str, dict[str, Any]] = {}
+
+    try:
+        # 1. Fit & Warmup each contestant on full X_test (so cached buffers like v4's workspace allocate during warmup)
+        for c in contestants_spec:
+            key = c["key"]
+            if c["kind"] == "sklearn":
+                sk = KNeighborsClassifier(
+                    n_neighbors=k,
+                    metric="euclidean",
+                    algorithm="brute",
+                    n_jobs=c["n_jobs"],
+                )
+                t0 = time.perf_counter()
+                sk.fit(X_train, y_train)
+                fit_times[key] = time.perf_counter() - t0
+                for _ in range(max(1, min(warmup_runs, 2))):
+                    sk.predict(X_test)
+                fitted_objs[key] = sk
+            else:
+                model = c["cls"](k=k, threads_per_block=threads_per_block, **c["extra_kw"])
+                fitted_objs[key] = model
+                t0 = time.perf_counter()
+                model.fit(X_train, y_train)
+                fit_times[key] = time.perf_counter() - t0
+                for _ in range(max(1, warmup_runs)):
+                    model.predict_with_timing(X_test)
+
+        # 2. Interleaved round-robin execution (alternating direction on even/odd rounds)
+        for r_idx in range(repeats):
+            ordered = contestants_spec if (r_idx % 2 == 0) else list(reversed(contestants_spec))
+            for c in ordered:
+                if r_idx >= c["target_repeats"]:
+                    continue
+                key = c["key"]
+                obj = fitted_objs[key]
+                if c["kind"] == "sklearn":
+                    t_w0 = time.perf_counter()
+                    preds = np.asarray(obj.predict(X_test), dtype=np.int32)
+                    w_s = time.perf_counter() - t_w0
+                    if key in last_preds and not np.array_equal(preds, last_preds[key]):
+                        raise RuntimeError(f"Non-deterministic predictions for {key}")
+                    last_preds[key] = preds
+                    runs[key]["h2d"].append(0.0)
+                    runs[key]["kernel"].append(w_s)
+                    runs[key]["d2h"].append(0.0)
+                    runs[key]["e2e"].append(w_s)
+                    runs[key]["wall"].append(w_s)
+                else:
+                    mem_before = query_cuda_mem_info() if check_vram else {"free_bytes": None, "total_bytes": None}
+                    t_w0 = time.perf_counter()
+                    res = obj.predict_with_timing(X_test)
+                    w_s = time.perf_counter() - t_w0
+                    mem_after = query_cuda_mem_info() if check_vram else {"free_bytes": None, "total_bytes": None}
+                    preds = np.asarray(res.predictions, dtype=np.int32)
+                    if key in last_preds and not np.array_equal(preds, last_preds[key]):
+                        raise RuntimeError(f"Non-deterministic predictions across repeats for {key}")
+                    last_preds[key] = preds
+                    last_meta[key] = dict(res.metadata)
+                    runs[key]["h2d"].append(float(res.timing.h2d_time_s))
+                    runs[key]["kernel"].append(float(res.timing.kernel_time_s))
+                    runs[key]["d2h"].append(float(res.timing.d2h_time_s))
+                    runs[key]["e2e"].append(float(res.timing.end_to_end_time_s))
+                    runs[key]["wall"].append(float(w_s))
+                    if check_vram:
+                        vram_snapshots[key] = {
+                            "free": mem_after["free_bytes"] or mem_before["free_bytes"],
+                            "total": mem_after["total_bytes"] or mem_before["total_bytes"],
+                        }
+    finally:
+        for c in contestants_spec:
+            if c["kind"] == "baseknn" and c["key"] in fitted_objs:
+                try:
+                    fitted_objs[c["key"]].close()
+                except Exception:
+                    pass
+
+    sk_preds = last_preds["sklearn_brute"]
+    cpu_partial_preds = last_preds["cpu"]
+
+    point_records: list[dict[str, Any]] = []
+    sk_rec: dict[str, Any] | None = None
+    sk_mt_rec: dict[str, Any] | None = None
     cpu_partial_rec: dict[str, Any] | None = None
 
-    for backend_name, label, extra_kw in OPT_BACKENDS:
-        cls = get_backend(backend_name)
-        mem_before = query_cuda_mem_info() if check_vram else {"free_bytes": None, "total_bytes": None}
-        preds, rec = benchmark_backend(
-            lambda c=cls, kw=extra_kw: c(k=k, threads_per_block=threads_per_block, **kw),
-            X_train,
-            y_train,
-            X_test,
-            y_test,
-            warmup_runs=warmup_runs,
-            repeats=repeats,
-            reference_preds=sk_preds,
-            cpu_preds=cpu_partial_preds,
-            label=label,
-        )
-        mem_after = query_cuda_mem_info() if check_vram else {"free_bytes": None, "total_bytes": None}
-        rec["dataset"] = dataset_name
-        rec["n_samples"] = n_samples
-        rec["source"] = "measured"
-        if backend_name == "cpu":
-            cpu_partial_preds = preds
-            cpu_partial_rec = rec
-            rec["parity_vs_cpu"] = True
-            rec["mismatches_vs_cpu"] = 0
+    for c in contestants_spec:
+        key = c["key"]
+        preds = last_preds[key]
+        r_dict = runs[key]
+        rep_count = len(r_dict["e2e"])
+        accuracy = float(np.mean(preds == y_test))
+        mm_sk = int(np.sum(preds != sk_preds))
+        mm_cpu = int(np.sum(preds != cpu_partial_preds))
+
+        timing_block = {
+            "kernel_time_s": compute_timing_stats(r_dict["kernel"]),
+            "end_to_end_time_s": compute_timing_stats(r_dict["e2e"]),
+            "wall_e2e_time_s": compute_timing_stats(r_dict["wall"]),
+            "h2d_time_s": compute_timing_stats(r_dict["h2d"]),
+            "d2h_time_s": compute_timing_stats(r_dict["d2h"]),
+        }
+        raw_block = {
+            "kernel_time_s": r_dict["kernel"],
+            "end_to_end_time_s": r_dict["e2e"],
+            "wall_e2e_time_s": r_dict["wall"],
+            "h2d_time_s": r_dict["h2d"],
+            "d2h_time_s": r_dict["d2h"],
+        }
+
+        if c["kind"] == "sklearn":
+            rec: dict[str, Any] = {
+                "backend": c["backend"],
+                "label": c["label"],
+                "dataset": dataset_name,
+                "source": "measured",
+                "k": int(k),
+                "metric": "euclidean",
+                "threads_per_block": 1,
+                "blocks": 1,
+                "sort_algo": "sklearn_argpartition",
+                "n_samples": n_samples,
+                "n_train": n_train,
+                "n_test": n_test,
+                "n_features": n_features,
+                "n_classes": n_classes,
+                "warmup_runs": max(1, min(warmup_runs, 2)),
+                "repeats": rep_count,
+                "accuracy": accuracy,
+                "parity_vs_sklearn": mm_sk == 0,
+                "mismatches_vs_sklearn": mm_sk,
+                "parity_vs_cpu": mm_cpu == 0,
+                "mismatches_vs_cpu": mm_cpu,
+                "fit_time_s": float(fit_times[key]),
+                "timing": timing_block,
+                "raw_repeats": raw_block,
+                "backend_metadata": {
+                    "algorithm": "sklearn.neighbors.KNeighborsClassifier(algorithm='brute')",
+                    "n_jobs": int(c["n_jobs"]),
+                },
+            }
+            if c["n_jobs"] == 1:
+                sk_rec = rec
+            else:
+                sk_mt_rec = rec
+        else:
+            bmeta = last_meta[key]
+            blocks = int(bmeta.get("grid_size", math.ceil(n_test / threads_per_block)))
+            sort_algo = str(bmeta.get("sort_algo", c["extra_kw"].get("sort_algo", "")))
+            rec = {
+                "backend": c["backend"],
+                "label": c["label"],
+                "dataset": dataset_name,
+                "source": "measured",
+                "k": int(k),
+                "metric": "euclidean",
+                "threads_per_block": int(threads_per_block),
+                "blocks": blocks,
+                "sort_algo": sort_algo,
+                "n_samples": n_samples,
+                "n_train": n_train,
+                "n_test": n_test,
+                "n_features": n_features,
+                "n_classes": n_classes,
+                "warmup_runs": int(warmup_runs),
+                "repeats": rep_count,
+                "accuracy": accuracy,
+                "parity_vs_sklearn": mm_sk == 0,
+                "mismatches_vs_sklearn": mm_sk,
+                "parity_vs_cpu": mm_cpu == 0,
+                "mismatches_vs_cpu": mm_cpu,
+                "fit_time_s": float(fit_times[key]),
+                "timing": timing_block,
+                "raw_repeats": raw_block,
+                "backend_metadata": bmeta,
+            }
+            if c["backend"] == "cpu":
+                cpu_partial_rec = rec
 
         if check_vram:
+            snap = vram_snapshots.get(key, {"free": None, "total": None})
             rec["vram_safety"] = _estimate_vram_safety(
-                backend_name,
+                c["backend"],
                 n_train=n_train,
                 n_test=n_test,
                 n_features=n_features,
                 n_classes=n_classes,
                 k=k,
                 backend_metadata=rec.get("backend_metadata", {}),
-                free_mem_bytes=mem_after["free_bytes"] or mem_before["free_bytes"],
-                total_mem_bytes=mem_after["total_bytes"] or mem_before["total_bytes"],
+                free_mem_bytes=snap["free"],
+                total_mem_bytes=snap["total"],
             )
 
         point_records.append(rec)
 
-    # Append Stage 2 reference records (cpu bubble & cuda_baseline) when available for this point
     ref_records_to_append: list[dict[str, Any]] = []
     if cpu_bubble_ref is not None:
-        c_ref = dict(cpu_bubble_ref)
-        ref_records_to_append.append(c_ref)
+        ref_records_to_append.append(dict(cpu_bubble_ref))
     if cuda_base_ref is not None:
-        b_ref = dict(cuda_base_ref)
-        ref_records_to_append.append(b_ref)
+        ref_records_to_append.append(dict(cuda_base_ref))
 
     all_records = point_records + ref_records_to_append
     for rec in all_records:
@@ -849,21 +1066,22 @@ def _evaluate_dataset_point(
             rec,
             baseline_rec=cuda_base_ref,
             sklearn_rec=sk_rec,
+            sklearn_mt_rec=sk_mt_rec,
             cpu_partial_rec=cpu_partial_rec,
         )
 
     for rec in point_records:
         t_k = rec["timing"]["kernel_time_s"]["median"]
         t_e = rec["timing"]["end_to_end_time_s"]["median"]
-        sp_b = (rec.get("speedup_vs_cuda_baseline") or {}).get("kernel_median")
-        sp_s = (rec.get("speedup_vs_sklearn") or {}).get("e2e_median")
-        sp_b_str = f"{sp_b:.1f}x" if sp_b is not None else "n/a"
+        t_w = rec["timing"]["wall_e2e_time_s"]["median"]
+        sp_s = (rec.get("speedup_vs_sklearn") or {}).get("wall_e2e_median")
+        sp_m = (rec.get("speedup_vs_sklearn_mt") or {}).get("wall_e2e_median")
         sp_s_str = f"{sp_s:.2f}x" if sp_s is not None else "n/a"
+        sp_m_str = f"{sp_m:.2f}x" if sp_m is not None else "n/a"
         print(
             f"[{regime}] {dataset_name} (N={n_samples}, D={n_features}, k={k}) "
-            f"{rec['label']:<18s} | kernel={t_k*1e3:8.3f}ms e2e={t_e*1e3:8.3f}ms | "
-            f"vs_base={sp_b_str:>7s} vs_sk={sp_s_str:>6s} | "
-            f"mismatch_sk={rec['mismatches_vs_sklearn']}",
+            f"{rec['label']:<26s} | kern={t_k*1e3:7.3f}ms e2e={t_e*1e3:7.3f}ms wall={t_w*1e3:7.3f}ms | "
+            f"vs_sk1={sp_s_str:>6s} vs_skMT={sp_m_str:>6s} | mm={rec['mismatches_vs_sklearn']}",
             flush=True,
         )
 
@@ -1077,12 +1295,16 @@ def run_regime_b_dim_sweep(
         if d == 5 and target_n == 11648:
             base_ref = refs.get((f"synthetic_{target_n}", target_n, 5, k, threads_per_block, "cuda_baseline"))
             if base_ref is not None:
+                sk1_rec = next((r for r in pt_recs if r["backend"] == "sklearn_brute"), None)
+                skmt_rec = next((r for r in pt_recs if r["backend"] == "sklearn_brute_mt"), None)
+                cpu_rec = next((r for r in pt_recs if r["backend"] == "cpu"), None)
                 for rec in pt_recs:
                     _compute_speedups(
                         rec,
                         baseline_rec=base_ref,
-                        sklearn_rec=pt_recs[0],
-                        cpu_partial_rec=pt_recs[1],
+                        sklearn_rec=sk1_rec,
+                        sklearn_mt_rec=skmt_rec,
+                        cpu_partial_rec=cpu_rec,
                     )
         all_records.extend(pt_recs)
         csv_rows.extend(
@@ -1294,13 +1516,13 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--repeats",
         type=int,
         default=None,
-        help="Timed repeats per configuration (default: 5 full, 2 smoke).",
+        help="Timed interleaved repeats per configuration (default: 15 full, 2 smoke).",
     )
     parser.add_argument(
         "--warmup-runs",
         type=int,
         default=None,
-        help="Warmup runs before timing (default: 2 full, 1 smoke).",
+        help="Warmup runs before timing (default: 3 full, 1 smoke).",
     )
     parser.add_argument(
         "--skip-ptxas",
@@ -1333,8 +1555,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     regimes = _normalize_regimes(args.regimes)
-    repeats = args.repeats if args.repeats is not None else (2 if args.smoke else 5)
-    warmup_runs = args.warmup_runs if args.warmup_runs is not None else (1 if args.smoke else 2)
+    repeats = args.repeats if args.repeats is not None else (2 if args.smoke else 15)
+    warmup_runs = args.warmup_runs if args.warmup_runs is not None else (1 if args.smoke else 3)
 
     gpu_props = collect_gpu_hardware_properties()
     stage2_refs = _load_stage2_references()

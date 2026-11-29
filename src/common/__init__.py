@@ -1,6 +1,6 @@
 """Frozen public interface, datasets, and backend discovery for KudaNN."""
 
-from .cuda_build import compile_cuda_shared_lib, find_cuda_toolchain
+from .cuda_build import compile_cuda_shared_lib, detect_cuda_arch, find_cuda_toolchain
 from .datasets import (
     PAPER_SAMPLE_SIZES,
     PAPER_THREAD_CONFIGS,
@@ -26,5 +26,6 @@ __all__ = [
     "list_backends",
     "discover_backends",
     "find_cuda_toolchain",
+    "detect_cuda_arch",
     "compile_cuda_shared_lib",
 ]
