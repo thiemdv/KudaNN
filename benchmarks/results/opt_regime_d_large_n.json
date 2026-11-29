@@ -1,0 +1,2218 @@
+{
+  "regime": "regime_d_large_n",
+  "metadata": {
+    "timestamp_utc": "2026-11-29T09:36:20.920927+00:00",
+    "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "gpu_driver_version": "610.78",
+    "gpu_memory_total": "6141 MiB",
+    "cuda_nvcc_path": "/home/thiemdv/projects/KudaNN/.venv/lib/python3.14/site-packages/nvidia/cu13/bin/nvcc",
+    "cuda_nvcc_version": "CUDA 13.3 (V13.3.73)",
+    "cuda_arch": "sm_89",
+    "cpu_model": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "cpu_logical_cores": 12,
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python_version": "3.14.4",
+    "numpy_version": "2.5.5",
+    "sklearn_version": "1.9.1",
+    "matplotlib_version": "3.11.2",
+    "seed": 42,
+    "k": 5,
+    "n_features": 16,
+    "n_classes": 3,
+    "regime": "regime_d_large_n",
+    "gpu_properties": {
+      "device_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "compute_capability": "8.9",
+      "sm_count": 20,
+      "l2_cache_bytes": 25165824,
+      "memory_bus_width_bits": 96,
+      "memory_clock_khz": 8001000,
+      "gpu_clock_khz": 1605000,
+      "total_global_mem_bytes": 6438780928,
+      "free_global_mem_bytes": 5318377472,
+      "shared_mem_per_block_bytes": 49152,
+      "shared_mem_per_sm_bytes": 102400,
+      "regs_per_block": 65536,
+      "regs_per_sm": 65536,
+      "max_threads_per_block": 1024,
+      "max_threads_per_sm": 1536,
+      "warp_size": 32,
+      "nvidia_smi_max_mem_clock": "8001 MHz",
+      "nvidia_smi_max_sm_clock": "3105 MHz",
+      "l2_cache_mb": 24.0,
+      "total_global_mem_mib": 6140.5,
+      "theoretical_mem_bandwidth_gbs": 192.02
+    },
+    "sample_sizes": [
+      11648,
+      25000,
+      50000
+    ],
+    "threads_per_block": 256,
+    "test_ratio": 0.2,
+    "smoke": false,
+    "vram_limit_check": "RTX 4050 6 GiB (6141 MiB); v4 caps distance workspace at 256 MiB via query batching"
+  },
+  "records": [
+    {
+      "backend": "sklearn_brute",
+      "label": "sklearn (brute)",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 1,
+      "blocks": 1,
+      "sort_algo": "sklearn_argpartition",
+      "n_train": 9318,
+      "n_test": 2330,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 1,
+      "repeats": 5,
+      "accuracy": 0.8755364806866953,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": null,
+      "mismatches_vs_cpu": null,
+      "fit_time_s": 0.0012563189999355018,
+      "timing": {
+        "kernel_time_s": {
+          "median": 0.02231478299995615,
+          "mean": 0.023170216999960757,
+          "std": 0.0023597203199104497,
+          "min": 0.021195146999957615,
+          "max": 0.02721877199996925
+        },
+        "end_to_end_time_s": {
+          "median": 0.02231478299995615,
+          "mean": 0.023170216999960757,
+          "std": 0.0023597203199104497,
+          "min": 0.021195146999957615,
+          "max": 0.02721877199996925
+        },
+        "h2d_time_s": {
+          "median": 0.0,
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d2h_time_s": {
+          "median": 0.0,
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          0.02721877199996925,
+          0.023065090999921267,
+          0.02231478299995615,
+          0.021195146999957615,
+          0.022057291999999507
+        ],
+        "end_to_end_time_s": [
+          0.02721877199996925,
+          0.023065090999921267,
+          0.02231478299995615,
+          0.021195146999957615,
+          0.022057291999999507
+        ],
+        "h2d_time_s": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "d2h_time_s": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "backend_metadata": {
+        "algorithm": "sklearn.neighbors.KNeighborsClassifier(algorithm='brute')"
+      },
+      "dataset": "synthetic_11648",
+      "n_samples": 11648,
+      "source": "measured",
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 1.0,
+        "kernel_mean": 1.0,
+        "e2e_median": 1.0,
+        "e2e_mean": 1.0
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 5.609011255016281,
+        "kernel_mean": 5.431614870081414,
+        "e2e_median": 5.609340498639219,
+        "e2e_mean": 5.431925950465339
+      }
+    },
+    {
+      "backend": "cpu",
+      "label": "cpu (partial_sort)",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 256,
+      "blocks": 10,
+      "sort_algo": "partial_sort",
+      "n_train": 9318,
+      "n_test": 2330,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 2,
+      "repeats": 5,
+      "accuracy": 0.8755364806866953,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": true,
+      "mismatches_vs_cpu": 0,
+      "fit_time_s": 0.00027593200002229423,
+      "timing": {
+        "kernel_time_s": {
+          "median": 0.125163869,
+          "mean": 0.1258516952,
+          "std": 0.010512354901356574,
+          "min": 0.111416574,
+          "max": 0.140933018
+        },
+        "end_to_end_time_s": {
+          "median": 0.125171216,
+          "mean": 0.125858903,
+          "std": 0.010512600287416338,
+          "min": 0.111422877,
+          "max": 0.140940052
+        },
+        "h2d_time_s": {
+          "median": 0.0,
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d2h_time_s": {
+          "median": 0.0,
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          0.111416574,
+          0.125163869,
+          0.124177599,
+          0.127567416,
+          0.140933018
+        ],
+        "end_to_end_time_s": [
+          0.111422877,
+          0.125171216,
+          0.12418529,
+          0.12757508,
+          0.140940052
+        ],
+        "h2d_time_s": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "d2h_time_s": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "backend_metadata": {
+        "backend": "cpu",
+        "k": 5,
+        "metric": "euclidean",
+        "threads_per_block": 256,
+        "n_train": 9318,
+        "n_test": 2330,
+        "n_features": 16,
+        "n_classes": 3,
+        "algorithm": "sequential_cpu_cpp_algorithm_1",
+        "sort_algo": "partial_sort",
+        "metric_impl": "euclidean"
+      },
+      "dataset": "synthetic_11648",
+      "n_samples": 11648,
+      "source": "measured",
+      "vram_safety": {
+        "estimated_peak_vram_bytes": 0,
+        "estimated_peak_vram_mb": 0.0,
+        "unbatched_dist_matrix_bytes": 86843760,
+        "unbatched_dist_matrix_mb": 82.821,
+        "cuda_free_vram_bytes": 5316280320,
+        "cuda_free_vram_mb": 5070.0,
+        "cuda_total_vram_bytes": 6438780928,
+        "cuda_total_vram_mb": 6140.5,
+        "v4_batch_size": null,
+        "v4_num_batches": null,
+        "vram_safe_under_6gib": true
+      },
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 0.17828454152337006,
+        "kernel_mean": 0.184107309505361,
+        "e2e_median": 0.17827407700470171,
+        "e2e_mean": 0.1840967658836241
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 1.0,
+        "kernel_mean": 1.0,
+        "e2e_median": 1.0,
+        "e2e_mean": 1.0
+      }
+    },
+    {
+      "backend": "cuda_opt_v1_no_malloc_topk",
+      "label": "cuda_opt_v1",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 256,
+      "blocks": 10,
+      "sort_algo": "",
+      "n_train": 9318,
+      "n_test": 2330,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 2,
+      "repeats": 5,
+      "accuracy": 0.8755364806866953,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": true,
+      "mismatches_vs_cpu": 0,
+      "fit_time_s": 0.001029113000072357,
+      "timing": {
+        "kernel_time_s": {
+          "median": 0.009033056259155273,
+          "mean": 0.009035891342163085,
+          "std": 1.4069722179866681e-05,
+          "min": 0.009020064353942871,
+          "max": 0.00905843162536621
+        },
+        "end_to_end_time_s": {
+          "median": 0.009503104209899903,
+          "mean": 0.009555462455749512,
+          "std": 0.0001699293536160954,
+          "min": 0.009402015686035155,
+          "max": 0.00983187198638916
+        },
+        "h2d_time_s": {
+          "median": 5.651199817657471e-05,
+          "mean": 0.00010033920034766197,
+          "std": 9.10343672329429e-05,
+          "min": 4.960000142455101e-05,
+          "max": 0.0002615360021591186
+        },
+        "d2h_time_s": {
+          "median": 8.835200220346451e-05,
+          "mean": 9.390720129013061e-05,
+          "std": 2.4595522948527852e-05,
+          "min": 7.014399766921997e-05,
+          "max": 0.00012700800597667693
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          0.009030976295471192,
+          0.009033056259155273,
+          0.00905843162536621,
+          0.009036928176879884,
+          0.009020064353942871
+        ],
+        "end_to_end_time_s": [
+          0.009592000007629395,
+          0.009402015686035155,
+          0.009503104209899903,
+          0.009448320388793945,
+          0.00983187198638916
+        ],
+        "h2d_time_s": [
+          5.2032001316547395e-05,
+          4.960000142455101e-05,
+          8.20159986615181e-05,
+          5.651199817657471e-05,
+          0.0002615360021591186
+        ],
+        "d2h_time_s": [
+          8.835200220346451e-05,
+          0.00012700800597667693,
+          7.014399766921997e-05,
+          7.302399724721908e-05,
+          0.00011100800335407257
+        ]
+      },
+      "backend_metadata": {
+        "backend": "cuda_opt_v1_no_malloc_topk",
+        "k": 5,
+        "metric": "euclidean",
+        "threads_per_block": 256,
+        "n_train": 9318,
+        "n_test": 2330,
+        "n_features": 16,
+        "n_classes": 3,
+        "grid_size": 10,
+        "block_size": 256,
+        "fit_h2d_time_s": 0.00018828800320625305,
+        "topk_path": "fast_heap_k32"
+      },
+      "dataset": "synthetic_11648",
+      "n_samples": 11648,
+      "source": "measured",
+      "vram_safety": {
+        "estimated_peak_vram_bytes": 792064,
+        "estimated_peak_vram_mb": 0.755,
+        "unbatched_dist_matrix_bytes": 86843760,
+        "unbatched_dist_matrix_mb": 82.821,
+        "cuda_free_vram_bytes": 5316280320,
+        "cuda_free_vram_mb": 5070.0,
+        "cuda_total_vram_bytes": 6438780928,
+        "cuda_total_vram_mb": 6140.5,
+        "v4_batch_size": null,
+        "v4_num_batches": null,
+        "vram_safe_under_6gib": true
+      },
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 2.4703469523218624,
+        "kernel_mean": 2.564242543715016,
+        "e2e_median": 2.348157244946301,
+        "e2e_mean": 2.4248137761264776
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 13.856203859368492,
+        "kernel_mean": 13.927977930937868,
+        "e2e_median": 13.17161353125038,
+        "e2e_mean": 13.171408875587264
+      }
+    },
+    {
+      "backend": "cuda_opt_v2_shared_mem_tiling",
+      "label": "cuda_opt_v2",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 256,
+      "blocks": 10,
+      "sort_algo": "",
+      "n_train": 9318,
+      "n_test": 2330,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 2,
+      "repeats": 5,
+      "accuracy": 0.8755364806866953,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": true,
+      "mismatches_vs_cpu": 0,
+      "fit_time_s": 0.0011274860000867193,
+      "timing": {
+        "kernel_time_s": {
+          "median": 0.003208767890930176,
+          "mean": 0.003210764741897583,
+          "std": 3.803850210763759e-05,
+          "min": 0.0031678719520568848,
+          "max": 0.003269151926040649
+        },
+        "end_to_end_time_s": {
+          "median": 0.0035351359844207762,
+          "mean": 0.003547231960296631,
+          "std": 6.326714330813512e-05,
+          "min": 0.0034781439304351807,
+          "max": 0.003640127897262573
+        },
+        "h2d_time_s": {
+          "median": 5.315199866890907e-05,
+          "mean": 6.575359925627709e-05,
+          "std": 2.326550090335434e-05,
+          "min": 5.097600072622299e-05,
+          "max": 0.00010556799918413162
+        },
+        "d2h_time_s": {
+          "median": 0.00010345599800348282,
+          "mean": 9.212800040841103e-05,
+          "std": 3.2496121577458084e-05,
+          "min": 5.030399933457375e-05,
+          "max": 0.00013094399869441987
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          0.003269151926040649,
+          0.003189120054244995,
+          0.00321891188621521,
+          0.0031678719520568848,
+          0.003208767890930176
+        ],
+        "end_to_end_time_s": [
+          0.0035351359844207762,
+          0.003506783962249756,
+          0.003640127897262573,
+          0.003575968027114868,
+          0.0034781439304351807
+        ],
+        "h2d_time_s": [
+          5.161599814891815e-05,
+          5.315199866890907e-05,
+          6.745599955320358e-05,
+          0.00010556799918413162,
+          5.097600072622299e-05
+        ],
+        "d2h_time_s": [
+          6.790400296449661e-05,
+          0.00010803200304508209,
+          0.00013094399869441987,
+          0.00010345599800348282,
+          5.030399933457375e-05
+        ]
+      },
+      "backend_metadata": {
+        "backend": "cuda_opt_v2_shared_mem_tiling",
+        "k": 5,
+        "metric": "euclidean",
+        "threads_per_block": 256,
+        "n_train": 9318,
+        "n_test": 2330,
+        "n_features": 16,
+        "n_classes": 3,
+        "grid_size": 10,
+        "block_size": 256,
+        "tile_n": 256,
+        "shared_memory_bytes": 17408,
+        "used_shared_memory_tiling": true,
+        "topk_mode": "register"
+      },
+      "dataset": "synthetic_11648",
+      "n_samples": 11648,
+      "source": "measured",
+      "vram_safety": {
+        "estimated_peak_vram_bytes": 792064,
+        "estimated_peak_vram_mb": 0.755,
+        "unbatched_dist_matrix_bytes": 86843760,
+        "unbatched_dist_matrix_mb": 82.821,
+        "cuda_free_vram_bytes": 5316280320,
+        "cuda_free_vram_mb": 5070.0,
+        "cuda_total_vram_bytes": 6438780928,
+        "cuda_total_vram_mb": 6140.5,
+        "v4_batch_size": null,
+        "v4_num_batches": null,
+        "vram_safe_under_6gib": true
+      },
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 6.954315101142269,
+        "kernel_mean": 7.216416917007444,
+        "e2e_median": 6.312284194525088,
+        "e2e_mean": 6.531914816764108
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 39.00683167323667,
+        "kernel_mean": 39.1967974351247,
+        "e2e_median": 35.40775137126981,
+        "e2e_mean": 35.480877599410015
+      }
+    },
+    {
+      "backend": "cuda_opt_v3_2d_parallel_distance",
+      "label": "cuda_opt_v3",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 256,
+      "blocks": 2330,
+      "sort_algo": "",
+      "n_train": 9318,
+      "n_test": 2330,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 2,
+      "repeats": 5,
+      "accuracy": 0.8755364806866953,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": true,
+      "mismatches_vs_cpu": 0,
+      "fit_time_s": 0.0009778930000265973,
+      "timing": {
+        "kernel_time_s": {
+          "median": 0.001311743974685669,
+          "mean": 0.001318764805793762,
+          "std": 1.7242666035203974e-05,
+          "min": 0.0013075840473175048,
+          "max": 0.0013491840362548828
+        },
+        "end_to_end_time_s": {
+          "median": 0.0015559680461883546,
+          "mean": 0.001585062408447266,
+          "std": 8.943786768211223e-05,
+          "min": 0.0015203520059585572,
+          "max": 0.001741055965423584
+        },
+        "h2d_time_s": {
+          "median": 4.662400111556053e-05,
+          "mean": 6.64896011352539e-05,
+          "std": 4.0887346466898353e-05,
+          "min": 3.824000060558319e-05,
+          "max": 0.00013574400544166565
+        },
+        "d2h_time_s": {
+          "median": 6.288000196218491e-05,
+          "mean": 6.371840164065361e-05,
+          "std": 1.1872937659028046e-05,
+          "min": 5.030399933457375e-05,
+          "max": 8.169600367546081e-05
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          0.0013075840473175048,
+          0.001311743974685669,
+          0.001315392017364502,
+          0.0013099199533462525,
+          0.0013491840362548828
+        ],
+        "end_to_end_time_s": [
+          0.0015559680461883546,
+          0.0015203520059585572,
+          0.0015726079940795899,
+          0.0015353280305862426,
+          0.001741055965423584
+        ],
+        "h2d_time_s": [
+          4.662400111556053e-05,
+          3.824000060558319e-05,
+          4.0511999279260635e-05,
+          7.132799923419952e-05,
+          0.00013574400544166565
+        ],
+        "d2h_time_s": [
+          6.700800359249115e-05,
+          6.288000196218491e-05,
+          5.670399963855743e-05,
+          5.030399933457375e-05,
+          8.169600367546081e-05
+        ]
+      },
+      "backend_metadata": {
+        "backend": "cuda_opt_v3_2d_parallel_distance",
+        "k": 5,
+        "metric": "euclidean",
+        "threads_per_block": 256,
+        "n_train": 9318,
+        "n_test": 2330,
+        "n_features": 16,
+        "n_classes": 3,
+        "grid_size": 2330,
+        "block_size": 256
+      },
+      "dataset": "synthetic_11648",
+      "n_samples": 11648,
+      "source": "measured",
+      "vram_safety": {
+        "estimated_peak_vram_bytes": 792064,
+        "estimated_peak_vram_mb": 0.755,
+        "unbatched_dist_matrix_bytes": 86843760,
+        "unbatched_dist_matrix_mb": 82.821,
+        "cuda_free_vram_bytes": 5316280320,
+        "cuda_free_vram_mb": 5070.0,
+        "cuda_total_vram_bytes": 6438780928,
+        "cuda_total_vram_mb": 6140.5,
+        "v4_batch_size": null,
+        "v4_num_batches": null,
+        "vram_safe_under_6gib": true
+      },
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 17.011538402761413,
+        "kernel_mean": 17.56963553938236,
+        "e2e_median": 14.341414693329043,
+        "e2e_mean": 14.6178578688636
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 95.41791036623044,
+        "kernel_mean": 95.4314936576201,
+        "e2e_median": 80.44587824707015,
+        "e2e_mean": 79.40312149809415
+      }
+    },
+    {
+      "backend": "cuda_opt_v4_gemm_distance",
+      "label": "cuda_opt_v4",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 256,
+      "blocks": 10,
+      "sort_algo": "",
+      "n_train": 9318,
+      "n_test": 2330,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 2,
+      "repeats": 5,
+      "accuracy": 0.8755364806866953,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": true,
+      "mismatches_vs_cpu": 0,
+      "fit_time_s": 0.0013510100000075909,
+      "timing": {
+        "kernel_time_s": {
+          "median": 0.0019305919408798217,
+          "mean": 0.0019399807929992674,
+          "std": 2.3295049951562207e-05,
+          "min": 0.001923616051673889,
+          "max": 0.0019810880422592163
+        },
+        "end_to_end_time_s": {
+          "median": 0.005262976169586182,
+          "mean": 0.005257177543640136,
+          "std": 0.00010387436399859863,
+          "min": 0.005147935867309571,
+          "max": 0.005403391838073731
+        },
+        "h2d_time_s": {
+          "median": 5.9487998485565186e-05,
+          "mean": 6.310399994254113e-05,
+          "std": 5.751639231702605e-06,
+          "min": 5.878400057554245e-05,
+          "max": 7.174400240182876e-05
+        },
+        "d2h_time_s": {
+          "median": 6.531199812889099e-05,
+          "mean": 6.266239956021309e-05,
+          "std": 7.800731205928425e-06,
+          "min": 5.219199880957604e-05,
+          "max": 7.215999811887741e-05
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          0.0019304319620132447,
+          0.0019305919408798217,
+          0.001934175968170166,
+          0.0019810880422592163,
+          0.001923616051673889
+        ],
+        "end_to_end_time_s": [
+          0.005403391838073731,
+          0.005147935867309571,
+          0.0051690878868103024,
+          0.005302495956420898,
+          0.005262976169586182
+        ],
+        "h2d_time_s": [
+          7.174400240182876e-05,
+          5.9487998485565186e-05,
+          5.916799977421761e-05,
+          6.633599847555161e-05,
+          5.878400057554245e-05
+        ],
+        "d2h_time_s": [
+          5.219199880957604e-05,
+          6.601600348949432e-05,
+          6.531199812889099e-05,
+          7.215999811887741e-05,
+          5.7631999254226684e-05
+        ]
+      },
+      "backend_metadata": {
+        "backend": "cuda_opt_v4_gemm_distance",
+        "k": 5,
+        "metric": "euclidean",
+        "threads_per_block": 256,
+        "n_train": 9318,
+        "n_test": 2330,
+        "n_features": 16,
+        "n_classes": 3,
+        "block_size": 256,
+        "batch_size": 2330,
+        "num_batches": 1,
+        "math_mode": "CUBLAS_DEFAULT_MATH",
+        "distance_impl": "cublasSgemm_fused_topk"
+      },
+      "dataset": "synthetic_11648",
+      "n_samples": 11648,
+      "source": "measured",
+      "vram_safety": {
+        "estimated_peak_vram_bytes": 87682416,
+        "estimated_peak_vram_mb": 83.62,
+        "unbatched_dist_matrix_bytes": 86843760,
+        "unbatched_dist_matrix_mb": 82.821,
+        "cuda_free_vram_bytes": 5316280320,
+        "cuda_free_vram_mb": 5070.0,
+        "cuda_total_vram_bytes": 6438780928,
+        "cuda_total_vram_mb": 6140.5,
+        "v4_batch_size": 2330,
+        "v4_num_batches": 1,
+        "vram_safe_under_6gib": true
+      },
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 11.55851867370104,
+        "kernel_mean": 11.94352907182082,
+        "e2e_median": 4.23995516622503,
+        "e2e_mean": 4.407349154108538
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 64.83186133210498,
+        "kernel_mean": 64.87265010775162,
+        "e2e_median": 23.78335222632064,
+        "e2e_mean": 23.940394242963627
+      }
+    },
+    {
+      "backend": "sklearn_brute",
+      "label": "sklearn (brute)",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 1,
+      "blocks": 1,
+      "sort_algo": "sklearn_argpartition",
+      "n_train": 20000,
+      "n_test": 5000,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 1,
+      "repeats": 5,
+      "accuracy": 0.9294,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": null,
+      "mismatches_vs_cpu": null,
+      "fit_time_s": 0.0010749079999641253,
+      "timing": {
+        "kernel_time_s": {
+          "median": 0.08984322300000258,
+          "mean": 0.09209883099999842,
+          "std": 0.006838190403391597,
+          "min": 0.08403309300001638,
+          "max": 0.1012115859999767
+        },
+        "end_to_end_time_s": {
+          "median": 0.08984322300000258,
+          "mean": 0.09209883099999842,
+          "std": 0.006838190403391597,
+          "min": 0.08403309300001638,
+          "max": 0.1012115859999767
+        },
+        "h2d_time_s": {
+          "median": 0.0,
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d2h_time_s": {
+          "median": 0.0,
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          0.08984322300000258,
+          0.08403309300001638,
+          0.08863330799999858,
+          0.09677294499999789,
+          0.1012115859999767
+        ],
+        "end_to_end_time_s": [
+          0.08984322300000258,
+          0.08403309300001638,
+          0.08863330799999858,
+          0.09677294499999789,
+          0.1012115859999767
+        ],
+        "h2d_time_s": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "d2h_time_s": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "backend_metadata": {
+        "algorithm": "sklearn.neighbors.KNeighborsClassifier(algorithm='brute')"
+      },
+      "dataset": "synthetic_25000",
+      "n_samples": 25000,
+      "source": "measured",
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 1.0,
+        "kernel_mean": 1.0,
+        "e2e_median": 1.0,
+        "e2e_mean": 1.0
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 6.424832421695106,
+        "kernel_mean": 6.277632005991585,
+        "e2e_median": 6.424960377923925,
+        "e2e_mean": 6.277755414724101
+      }
+    },
+    {
+      "backend": "cpu",
+      "label": "cpu (partial_sort)",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 256,
+      "blocks": 20,
+      "sort_algo": "partial_sort",
+      "n_train": 20000,
+      "n_test": 5000,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 2,
+      "repeats": 5,
+      "accuracy": 0.9294,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": true,
+      "mismatches_vs_cpu": 0,
+      "fit_time_s": 0.00021710099997562793,
+      "timing": {
+        "kernel_time_s": {
+          "median": 0.577227652,
+          "mean": 0.5781625692000001,
+          "std": 0.026819035048786213,
+          "min": 0.543672063,
+          "max": 0.617021781
+        },
+        "end_to_end_time_s": {
+          "median": 0.577239148,
+          "mean": 0.578173935,
+          "std": 0.026819474551232184,
+          "min": 0.543683269,
+          "max": 0.617033634
+        },
+        "h2d_time_s": {
+          "median": 0.0,
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d2h_time_s": {
+          "median": 0.0,
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          0.567208801,
+          0.617021781,
+          0.585682549,
+          0.577227652,
+          0.543672063
+        ],
+        "end_to_end_time_s": [
+          0.567218745,
+          0.617033634,
+          0.585694879,
+          0.577239148,
+          0.543683269
+        ],
+        "h2d_time_s": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "d2h_time_s": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "backend_metadata": {
+        "backend": "cpu",
+        "k": 5,
+        "metric": "euclidean",
+        "threads_per_block": 256,
+        "n_train": 20000,
+        "n_test": 5000,
+        "n_features": 16,
+        "n_classes": 3,
+        "algorithm": "sequential_cpu_cpp_algorithm_1",
+        "sort_algo": "partial_sort",
+        "metric_impl": "euclidean"
+      },
+      "dataset": "synthetic_25000",
+      "n_samples": 25000,
+      "source": "measured",
+      "vram_safety": {
+        "estimated_peak_vram_bytes": 0,
+        "estimated_peak_vram_mb": 0.0,
+        "unbatched_dist_matrix_bytes": 400000000,
+        "unbatched_dist_matrix_mb": 381.47,
+        "cuda_free_vram_bytes": 5316280320,
+        "cuda_free_vram_mb": 5070.0,
+        "cuda_total_vram_bytes": 6438780928,
+        "cuda_total_vram_mb": 6140.5,
+        "v4_batch_size": null,
+        "v4_num_batches": null,
+        "vram_safe_under_6gib": true
+      },
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 0.15564608294268373,
+        "kernel_mean": 0.15929573429050414,
+        "e2e_median": 0.15564298317480468,
+        "e2e_mean": 0.15929260283931412
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 1.0,
+        "kernel_mean": 1.0,
+        "e2e_median": 1.0,
+        "e2e_mean": 1.0
+      }
+    },
+    {
+      "backend": "cuda_opt_v1_no_malloc_topk",
+      "label": "cuda_opt_v1",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 256,
+      "blocks": 20,
+      "sort_algo": "",
+      "n_train": 20000,
+      "n_test": 5000,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 2,
+      "repeats": 5,
+      "accuracy": 0.9294,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": true,
+      "mismatches_vs_cpu": 0,
+      "fit_time_s": 0.0019019589999516029,
+      "timing": {
+        "kernel_time_s": {
+          "median": 0.030244192123413085,
+          "mean": 0.0556407169342041,
+          "std": 0.039857649510530536,
+          "min": 0.02803993606567383,
+          "max": 0.11891836547851563
+        },
+        "end_to_end_time_s": {
+          "median": 0.030786943435668946,
+          "mean": 0.056777144622802735,
+          "std": 0.04049742202480535,
+          "min": 0.028477983474731447,
+          "max": 0.12105129241943359
+        },
+        "h2d_time_s": {
+          "median": 0.0001586879938840866,
+          "mean": 0.00016883839815855025,
+          "std": 8.120692580187662e-05,
+          "min": 8.953599631786346e-05,
+          "max": 0.00025679999589920045
+        },
+        "d2h_time_s": {
+          "median": 0.0004440639913082123,
+          "mean": 0.0005186752006411553,
+          "std": 0.0005146235865596356,
+          "min": 9.510400146245956e-05,
+          "max": 0.0013538880348205567
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          0.11891836547851563,
+          0.07160550689697266,
+          0.030244192123413085,
+          0.029395584106445313,
+          0.02803993606567383
+        ],
+        "end_to_end_time_s": [
+          0.12105129241943359,
+          0.07303113555908203,
+          0.030786943435668946,
+          0.030538368225097656,
+          0.028477983474731447
+        ],
+        "h2d_time_s": [
+          0.00025679999589920045,
+          0.0002478400021791458,
+          0.0001586879938840866,
+          8.953599631786346e-05,
+          9.132800251245498e-05
+        ],
+        "d2h_time_s": [
+          0.0013538880348205567,
+          0.0004440639913082123,
+          0.00010521599650382996,
+          0.0005951039791107178,
+          9.510400146245956e-05
+        ]
+      },
+      "backend_metadata": {
+        "backend": "cuda_opt_v1_no_malloc_topk",
+        "k": 5,
+        "metric": "euclidean",
+        "threads_per_block": 256,
+        "n_train": 20000,
+        "n_test": 5000,
+        "n_features": 16,
+        "n_classes": 3,
+        "grid_size": 20,
+        "block_size": 256,
+        "fit_h2d_time_s": 0.0006118080019950866,
+        "topk_path": "fast_heap_k32"
+      },
+      "dataset": "synthetic_25000",
+      "n_samples": 25000,
+      "source": "measured",
+      "vram_safety": {
+        "estimated_peak_vram_bytes": 1700000,
+        "estimated_peak_vram_mb": 1.621,
+        "unbatched_dist_matrix_bytes": 400000000,
+        "unbatched_dist_matrix_mb": 381.47,
+        "cuda_free_vram_bytes": 5316280320,
+        "cuda_free_vram_mb": 5070.0,
+        "cuda_total_vram_bytes": 6438780928,
+        "cuda_total_vram_mb": 6140.5,
+        "v4_batch_size": null,
+        "v4_num_batches": null,
+        "vram_safe_under_6gib": true
+      },
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 2.970594242801804,
+        "kernel_mean": 1.6552416301340354,
+        "e2e_median": 2.9182248373481783,
+        "e2e_mean": 1.6221110027961825
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 19.085570202853855,
+        "kernel_mean": 10.390997834979105,
+        "e2e_median": 18.749478953835535,
+        "e2e_mean": 10.183216131087276
+      }
+    },
+    {
+      "backend": "cuda_opt_v2_shared_mem_tiling",
+      "label": "cuda_opt_v2",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 256,
+      "blocks": 20,
+      "sort_algo": "",
+      "n_train": 20000,
+      "n_test": 5000,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 2,
+      "repeats": 5,
+      "accuracy": 0.9294,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": true,
+      "mismatches_vs_cpu": 0,
+      "fit_time_s": 0.001657733999991251,
+      "timing": {
+        "kernel_time_s": {
+          "median": 0.009201472282409667,
+          "mean": 0.00923323516845703,
+          "std": 8.720302993079314e-05,
+          "min": 0.009178815841674804,
+          "max": 0.009388287544250489
+        },
+        "end_to_end_time_s": {
+          "median": 0.010084416389465332,
+          "mean": 0.01001667194366455,
+          "std": 0.0003060257439854761,
+          "min": 0.00967635154724121,
+          "max": 0.010427519798278809
+        },
+        "h2d_time_s": {
+          "median": 0.00010723199695348739,
+          "mean": 0.00011083520203828814,
+          "std": 2.3837977699114745e-05,
+          "min": 8.457600325345993e-05,
+          "max": 0.00014454400539398192
+        },
+        "d2h_time_s": {
+          "median": 0.0001804800033569336,
+          "mean": 0.0002082943975925446,
+          "std": 0.00013937424431483147,
+          "min": 6.339199841022491e-05,
+          "max": 0.0003777279853820801
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          0.009194656372070313,
+          0.009201472282409667,
+          0.009202943801879884,
+          0.009178815841674804,
+          0.009388287544250489
+        ],
+        "end_to_end_time_s": [
+          0.009752799987792968,
+          0.010142271995544433,
+          0.00967635154724121,
+          0.010084416389465332,
+          0.010427519798278809
+        ],
+        "h2d_time_s": [
+          8.457600325345993e-05,
+          9.430400282144547e-05,
+          0.00014454400539398192,
+          0.00012352000176906586,
+          0.00010723199695348739
+        ],
+        "d2h_time_s": [
+          9.328000247478485e-05,
+          0.0003777279853820801,
+          6.339199841022491e-05,
+          0.0001804800033569336,
+          0.00032659199833869935
+        ]
+      },
+      "backend_metadata": {
+        "backend": "cuda_opt_v2_shared_mem_tiling",
+        "k": 5,
+        "metric": "euclidean",
+        "threads_per_block": 256,
+        "n_train": 20000,
+        "n_test": 5000,
+        "n_features": 16,
+        "n_classes": 3,
+        "grid_size": 20,
+        "block_size": 256,
+        "tile_n": 256,
+        "shared_memory_bytes": 17408,
+        "used_shared_memory_tiling": true,
+        "topk_mode": "register"
+      },
+      "dataset": "synthetic_25000",
+      "n_samples": 25000,
+      "source": "measured",
+      "vram_safety": {
+        "estimated_peak_vram_bytes": 1700000,
+        "estimated_peak_vram_mb": 1.621,
+        "unbatched_dist_matrix_bytes": 400000000,
+        "unbatched_dist_matrix_mb": 381.47,
+        "cuda_free_vram_bytes": 5316280320,
+        "cuda_free_vram_mb": 5070.0,
+        "cuda_total_vram_bytes": 6438780928,
+        "cuda_total_vram_mb": 6140.5,
+        "v4_batch_size": null,
+        "v4_num_batches": null,
+        "vram_safe_under_6gib": true
+      },
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 9.764005176840524,
+        "kernel_mean": 9.974708682242856,
+        "e2e_median": 8.909114769780544,
+        "e2e_mean": 9.19455399138334
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 62.732097025763856,
+        "kernel_mean": 62.6175504740899,
+        "e2e_median": 57.24070939821682,
+        "e2e_mean": 57.72116110537987
+      }
+    },
+    {
+      "backend": "cuda_opt_v3_2d_parallel_distance",
+      "label": "cuda_opt_v3",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 256,
+      "blocks": 5000,
+      "sort_algo": "",
+      "n_train": 20000,
+      "n_test": 5000,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 2,
+      "repeats": 5,
+      "accuracy": 0.9294,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": true,
+      "mismatches_vs_cpu": 0,
+      "fit_time_s": 0.0019401890000381172,
+      "timing": {
+        "kernel_time_s": {
+          "median": 0.0055370240211486815,
+          "mean": 0.006270502376556397,
+          "std": 0.0010893010997027038,
+          "min": 0.005469632148742676,
+          "max": 0.007771615982055664
+        },
+        "end_to_end_time_s": {
+          "median": 0.006427487850189209,
+          "mean": 0.007132211208343506,
+          "std": 0.00113979650091474,
+          "min": 0.006239136219024658,
+          "max": 0.008870240211486816
+        },
+        "h2d_time_s": {
+          "median": 0.00010473600029945373,
+          "mean": 0.00013277439922094347,
+          "std": 6.024370002016429e-05,
+          "min": 8.627200126647949e-05,
+          "max": 0.0002335679978132248
+        },
+        "d2h_time_s": {
+          "median": 0.00015167999267578125,
+          "mean": 0.00021589119583368305,
+          "std": 0.00011875767644939963,
+          "min": 0.00011104000359773636,
+          "max": 0.0004022719860076904
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          0.007771615982055664,
+          0.0070973758697509765,
+          0.005469632148742676,
+          0.0055370240211486815,
+          0.005476863861083985
+        ],
+        "end_to_end_time_s": [
+          0.008870240211486816,
+          0.007722303867340088,
+          0.006427487850189209,
+          0.006401887893676758,
+          0.006239136219024658
+        ],
+        "h2d_time_s": [
+          8.627200126647949e-05,
+          0.00014271999895572662,
+          9.65759977698326e-05,
+          0.0002335679978132248,
+          0.00010473600029945373
+        ],
+        "d2h_time_s": [
+          0.0004022719860076904,
+          0.00011104000359773636,
+          0.000263839989900589,
+          0.00015167999267578125,
+          0.00015062400698661804
+        ]
+      },
+      "backend_metadata": {
+        "backend": "cuda_opt_v3_2d_parallel_distance",
+        "k": 5,
+        "metric": "euclidean",
+        "threads_per_block": 256,
+        "n_train": 20000,
+        "n_test": 5000,
+        "n_features": 16,
+        "n_classes": 3,
+        "grid_size": 5000,
+        "block_size": 256
+      },
+      "dataset": "synthetic_25000",
+      "n_samples": 25000,
+      "source": "measured",
+      "vram_safety": {
+        "estimated_peak_vram_bytes": 1700000,
+        "estimated_peak_vram_mb": 1.621,
+        "unbatched_dist_matrix_bytes": 400000000,
+        "unbatched_dist_matrix_mb": 381.47,
+        "cuda_free_vram_bytes": 5316280320,
+        "cuda_free_vram_mb": 5070.0,
+        "cuda_total_vram_bytes": 6438780928,
+        "cuda_total_vram_mb": 6140.5,
+        "v4_batch_size": null,
+        "v4_num_batches": null,
+        "vram_safe_under_6gib": true
+      },
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 16.225904503366085,
+        "kernel_mean": 14.687631942271393,
+        "e2e_median": 13.977968546040554,
+        "e2e_mean": 12.913082396137966
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 104.24871732455505,
+        "kernel_mean": 92.20354837302725,
+        "e2e_median": 89.80789407217745,
+        "e2e_mean": 81.0651729331336
+      }
+    },
+    {
+      "backend": "cuda_opt_v4_gemm_distance",
+      "label": "cuda_opt_v4",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 256,
+      "blocks": 20,
+      "sort_algo": "",
+      "n_train": 20000,
+      "n_test": 5000,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 2,
+      "repeats": 5,
+      "accuracy": 0.9294,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": true,
+      "mismatches_vs_cpu": 0,
+      "fit_time_s": 0.001675836000003983,
+      "timing": {
+        "kernel_time_s": {
+          "median": 0.007490335941314697,
+          "mean": 0.0075160511970520025,
+          "std": 0.00015819834261886627,
+          "min": 0.007344863891601563,
+          "max": 0.0077374401092529296
+        },
+        "end_to_end_time_s": {
+          "median": 0.016486560821533203,
+          "mean": 0.01732387828826904,
+          "std": 0.002182688618465081,
+          "min": 0.015721471786499023,
+          "max": 0.021039199829101563
+        },
+        "h2d_time_s": {
+          "median": 0.00016899199783802034,
+          "mean": 0.00017117440029978752,
+          "std": 1.99446076787199e-05,
+          "min": 0.00014780800044536592,
+          "max": 0.00020099200308322906
+        },
+        "d2h_time_s": {
+          "median": 0.0001571200042963028,
+          "mean": 0.00016659840270876884,
+          "std": 4.236476150889005e-05,
+          "min": 0.0001316160000860691,
+          "max": 0.00023996800929307937
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          0.007490335941314697,
+          0.00760585618019104,
+          0.0077374401092529296,
+          0.00740175986289978,
+          0.007344863891601563
+        ],
+        "end_to_end_time_s": [
+          0.021039199829101563,
+          0.016486560821533203,
+          0.01745110321044922,
+          0.01592105579376221,
+          0.015721471786499023
+        ],
+        "h2d_time_s": [
+          0.00017747199907898904,
+          0.00016060800105333327,
+          0.00020099200308322906,
+          0.00016899199783802034,
+          0.00014780800044536592
+        ],
+        "d2h_time_s": [
+          0.0001316160000860691,
+          0.0001464639976620674,
+          0.00023996800929307937,
+          0.0001571200042963028,
+          0.00015782400220632552
+        ]
+      },
+      "backend_metadata": {
+        "backend": "cuda_opt_v4_gemm_distance",
+        "k": 5,
+        "metric": "euclidean",
+        "threads_per_block": 256,
+        "n_train": 20000,
+        "n_test": 5000,
+        "n_features": 16,
+        "n_classes": 3,
+        "block_size": 256,
+        "batch_size": 3352,
+        "num_batches": 2,
+        "math_mode": "CUBLAS_DEFAULT_MATH",
+        "distance_impl": "cublasSgemm_fused_topk"
+      },
+      "dataset": "synthetic_25000",
+      "n_samples": 25000,
+      "source": "measured",
+      "vram_safety": {
+        "estimated_peak_vram_bytes": 269841344,
+        "estimated_peak_vram_mb": 257.341,
+        "unbatched_dist_matrix_bytes": 400000000,
+        "unbatched_dist_matrix_mb": 381.47,
+        "cuda_free_vram_bytes": 5316280320,
+        "cuda_free_vram_mb": 5070.0,
+        "cuda_total_vram_bytes": 6438780928,
+        "cuda_total_vram_mb": 6140.5,
+        "v4_batch_size": 3352,
+        "v4_num_batches": 2,
+        "vram_safe_under_6gib": true
+      },
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 11.994551873761937,
+        "kernel_mean": 12.25361943198605,
+        "e2e_median": 5.449482397969731,
+        "e2e_mean": 5.316294046141137
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 77.06298576224948,
+        "kernel_mean": 76.92371353547605,
+        "e2e_median": 35.012708487149375,
+        "e2e_mean": 33.374393734428025
+      }
+    },
+    {
+      "backend": "sklearn_brute",
+      "label": "sklearn (brute)",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 1,
+      "blocks": 1,
+      "sort_algo": "sklearn_argpartition",
+      "n_train": 40000,
+      "n_test": 10000,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 1,
+      "repeats": 5,
+      "accuracy": 0.9122,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": null,
+      "mismatches_vs_cpu": null,
+      "fit_time_s": 0.0019548629999235345,
+      "timing": {
+        "kernel_time_s": {
+          "median": 0.2722349739999572,
+          "mean": 0.2670170604000077,
+          "std": 0.015548231551868798,
+          "min": 0.24015470700010155,
+          "max": 0.27798132800000985
+        },
+        "end_to_end_time_s": {
+          "median": 0.2722349739999572,
+          "mean": 0.2670170604000077,
+          "std": 0.015548231551868798,
+          "min": 0.24015470700010155,
+          "max": 0.27798132800000985
+        },
+        "h2d_time_s": {
+          "median": 0.0,
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d2h_time_s": {
+          "median": 0.0,
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          0.26783336699998017,
+          0.24015470700010155,
+          0.27798132800000985,
+          0.2768809259999898,
+          0.2722349739999572
+        ],
+        "end_to_end_time_s": [
+          0.26783336699998017,
+          0.24015470700010155,
+          0.27798132800000985,
+          0.2768809259999898,
+          0.2722349739999572
+        ],
+        "h2d_time_s": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "d2h_time_s": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "backend_metadata": {
+        "algorithm": "sklearn.neighbors.KNeighborsClassifier(algorithm='brute')"
+      },
+      "dataset": "synthetic_50000",
+      "n_samples": 50000,
+      "source": "measured",
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 1.0,
+        "kernel_mean": 1.0,
+        "e2e_median": 1.0,
+        "e2e_mean": 1.0
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 7.855211402780071,
+        "kernel_mean": 8.080272298585824,
+        "e2e_median": 7.85527727969418,
+        "e2e_mean": 8.08037492199108
+      }
+    },
+    {
+      "backend": "cpu",
+      "label": "cpu (partial_sort)",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 256,
+      "blocks": 40,
+      "sort_algo": "partial_sort",
+      "n_train": 40000,
+      "n_test": 10000,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 2,
+      "repeats": 5,
+      "accuracy": 0.9122,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": true,
+      "mismatches_vs_cpu": 0,
+      "fit_time_s": 0.0004657890000316911,
+      "timing": {
+        "kernel_time_s": {
+          "median": 2.138463272,
+          "mean": 2.1575705564,
+          "std": 0.08725253242742423,
+          "min": 2.086163091,
+          "max": 2.30663679
+        },
+        "end_to_end_time_s": {
+          "median": 2.138481206,
+          "mean": 2.1575979586,
+          "std": 0.08724783918083721,
+          "min": 2.086181983,
+          "max": 2.306658578
+        },
+        "h2d_time_s": {
+          "median": 0.0,
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d2h_time_s": {
+          "median": 0.0,
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          2.30663679,
+          2.105348975,
+          2.086163091,
+          2.138463272,
+          2.151240654
+        ],
+        "end_to_end_time_s": [
+          2.306658578,
+          2.105407776,
+          2.086181983,
+          2.138481206,
+          2.15126025
+        ],
+        "h2d_time_s": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "d2h_time_s": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "backend_metadata": {
+        "backend": "cpu",
+        "k": 5,
+        "metric": "euclidean",
+        "threads_per_block": 256,
+        "n_train": 40000,
+        "n_test": 10000,
+        "n_features": 16,
+        "n_classes": 3,
+        "algorithm": "sequential_cpu_cpp_algorithm_1",
+        "sort_algo": "partial_sort",
+        "metric_impl": "euclidean"
+      },
+      "dataset": "synthetic_50000",
+      "n_samples": 50000,
+      "source": "measured",
+      "vram_safety": {
+        "estimated_peak_vram_bytes": 0,
+        "estimated_peak_vram_mb": 0.0,
+        "unbatched_dist_matrix_bytes": 1600000000,
+        "unbatched_dist_matrix_mb": 1525.879,
+        "cuda_free_vram_bytes": 5316280320,
+        "cuda_free_vram_mb": 5070.0,
+        "cuda_total_vram_bytes": 6438780928,
+        "cuda_total_vram_mb": 6140.5,
+        "v4_batch_size": null,
+        "v4_num_batches": null,
+        "vram_safe_under_6gib": true
+      },
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 0.12730402133366975,
+        "kernel_mean": 0.1237582055464908,
+        "e2e_median": 0.1273029537206778,
+        "e2e_mean": 0.123756633776789
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 1.0,
+        "kernel_mean": 1.0,
+        "e2e_median": 1.0,
+        "e2e_mean": 1.0
+      }
+    },
+    {
+      "backend": "cuda_opt_v1_no_malloc_topk",
+      "label": "cuda_opt_v1",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 256,
+      "blocks": 40,
+      "sort_algo": "",
+      "n_train": 40000,
+      "n_test": 10000,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 2,
+      "repeats": 5,
+      "accuracy": 0.9122,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": true,
+      "mismatches_vs_cpu": 0,
+      "fit_time_s": 0.004501002000097287,
+      "timing": {
+        "kernel_time_s": {
+          "median": 0.0767264633178711,
+          "mean": 0.0879457977294922,
+          "std": 0.016642566422667367,
+          "min": 0.07613081359863282,
+          "max": 0.11229644775390625
+        },
+        "end_to_end_time_s": {
+          "median": 0.07768608093261718,
+          "mean": 0.08876782684326172,
+          "std": 0.01670223438485263,
+          "min": 0.07672418975830078,
+          "max": 0.11308783721923828
+        },
+        "h2d_time_s": {
+          "median": 0.00020339199900627138,
+          "mean": 0.00023264000415802,
+          "std": 6.454520505293644e-05,
+          "min": 0.00017478400468826295,
+          "max": 0.000326880007982254
+        },
+        "d2h_time_s": {
+          "median": 0.00019599999487400054,
+          "mean": 0.0001983615979552269,
+          "std": 6.52139464762202e-05,
+          "min": 0.00011740799993276597,
+          "max": 0.00029654398560523986
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          0.11229644775390625,
+          0.09843689727783203,
+          0.0767264633178711,
+          0.07613081359863282,
+          0.07613836669921875
+        ],
+        "end_to_end_time_s": [
+          0.11308783721923828,
+          0.09948041534423828,
+          0.07768608093261718,
+          0.07686061096191406,
+          0.07672418975830078
+        ],
+        "h2d_time_s": [
+          0.00018691200017929076,
+          0.000326880007982254,
+          0.000271232008934021,
+          0.00020339199900627138,
+          0.00017478400468826295
+        ],
+        "d2h_time_s": [
+          0.00017219200730323792,
+          0.00029654398560523986,
+          0.0002096640020608902,
+          0.00019599999487400054,
+          0.00011740799993276597
+        ]
+      },
+      "backend_metadata": {
+        "backend": "cuda_opt_v1_no_malloc_topk",
+        "k": 5,
+        "metric": "euclidean",
+        "threads_per_block": 256,
+        "n_train": 40000,
+        "n_test": 10000,
+        "n_features": 16,
+        "n_classes": 3,
+        "grid_size": 40,
+        "block_size": 256,
+        "fit_h2d_time_s": 0.0021335999965667726,
+        "topk_path": "fast_heap_k32"
+      },
+      "dataset": "synthetic_50000",
+      "n_samples": 50000,
+      "source": "measured",
+      "vram_safety": {
+        "estimated_peak_vram_bytes": 3400000,
+        "estimated_peak_vram_mb": 3.242,
+        "unbatched_dist_matrix_bytes": 1600000000,
+        "unbatched_dist_matrix_mb": 1525.879,
+        "cuda_free_vram_bytes": 5316280320,
+        "cuda_free_vram_mb": 5070.0,
+        "cuda_total_vram_bytes": 6438780928,
+        "cuda_total_vram_mb": 6140.5,
+        "v4_batch_size": null,
+        "v4_num_batches": null,
+        "vram_safe_under_6gib": true
+      },
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 3.5481235838033,
+        "kernel_mean": 3.036154850983458,
+        "e2e_median": 3.504295373531412,
+        "e2e_mean": 3.0080387218612725
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 27.87126083396457,
+        "kernel_mean": 24.532957936618605,
+        "e2e_median": 27.52721182903873,
+        "e2e_mean": 24.306080652505926
+      }
+    },
+    {
+      "backend": "cuda_opt_v2_shared_mem_tiling",
+      "label": "cuda_opt_v2",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 256,
+      "blocks": 40,
+      "sort_algo": "",
+      "n_train": 40000,
+      "n_test": 10000,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 2,
+      "repeats": 5,
+      "accuracy": 0.9122,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": true,
+      "mismatches_vs_cpu": 0,
+      "fit_time_s": 0.0026002790000347886,
+      "timing": {
+        "kernel_time_s": {
+          "median": 0.015374176025390625,
+          "mean": 0.015524364852905273,
+          "std": 0.0003665444693060171,
+          "min": 0.01532953643798828,
+          "max": 0.016179136276245117
+        },
+        "end_to_end_time_s": {
+          "median": 0.016074975967407226,
+          "mean": 0.01628166389465332,
+          "std": 0.0003904445935765635,
+          "min": 0.015977824211120605,
+          "max": 0.01686742401123047
+        },
+        "h2d_time_s": {
+          "median": 0.00019183999300003053,
+          "mean": 0.0001952511966228485,
+          "std": 2.249925113216586e-05,
+          "min": 0.00016252799332141875,
+          "max": 0.00021862399578094483
+        },
+        "d2h_time_s": {
+          "median": 0.00016864000260829925,
+          "mean": 0.00020401919782161716,
+          "std": 0.00015393118795275191,
+          "min": 6.662400066852569e-05,
+          "max": 0.00046883198618888854
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          0.015359359741210938,
+          0.015374176025390625,
+          0.01532953643798828,
+          0.015379615783691406,
+          0.016179136276245117
+        ],
+        "end_to_end_time_s": [
+          0.016074975967407226,
+          0.015977824211120605,
+          0.016497823715209962,
+          0.01599027156829834,
+          0.01686742401123047
+        ],
+        "h2d_time_s": [
+          0.00016252799332141875,
+          0.00019183999300003053,
+          0.00021862399578094483,
+          0.00018908800184726715,
+          0.0002141759991645813
+        ],
+        "d2h_time_s": [
+          6.662400066852569e-05,
+          0.0001459839940071106,
+          0.00046883198618888854,
+          0.00016864000260829925,
+          0.00017001600563526154
+        ]
+      },
+      "backend_metadata": {
+        "backend": "cuda_opt_v2_shared_mem_tiling",
+        "k": 5,
+        "metric": "euclidean",
+        "threads_per_block": 256,
+        "n_train": 40000,
+        "n_test": 10000,
+        "n_features": 16,
+        "n_classes": 3,
+        "grid_size": 40,
+        "block_size": 256,
+        "tile_n": 256,
+        "shared_memory_bytes": 17408,
+        "used_shared_memory_tiling": true,
+        "topk_mode": "register"
+      },
+      "dataset": "synthetic_50000",
+      "n_samples": 50000,
+      "source": "measured",
+      "vram_safety": {
+        "estimated_peak_vram_bytes": 3400000,
+        "estimated_peak_vram_mb": 3.242,
+        "unbatched_dist_matrix_bytes": 1600000000,
+        "unbatched_dist_matrix_mb": 1525.879,
+        "cuda_free_vram_bytes": 5316280320,
+        "cuda_free_vram_mb": 5070.0,
+        "cuda_total_vram_bytes": 6438780928,
+        "cuda_total_vram_mb": 6140.5,
+        "v4_batch_size": null,
+        "v4_num_batches": null,
+        "vram_safe_under_6gib": true
+      },
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 17.707288738619752,
+        "kernel_mean": 17.199870199523005,
+        "e2e_median": 16.935326967326514,
+        "e2e_mean": 16.39986319135924
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 139.09449641192504,
+        "kernel_mean": 138.97963471247755,
+        "e2e_median": 133.0316891506321,
+        "e2e_mean": 132.51704325554383
+      }
+    },
+    {
+      "backend": "cuda_opt_v3_2d_parallel_distance",
+      "label": "cuda_opt_v3",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 256,
+      "blocks": 10000,
+      "sort_algo": "",
+      "n_train": 40000,
+      "n_test": 10000,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 2,
+      "repeats": 5,
+      "accuracy": 0.9122,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": true,
+      "mismatches_vs_cpu": 0,
+      "fit_time_s": 0.003474804999996195,
+      "timing": {
+        "kernel_time_s": {
+          "median": 0.026477119445800782,
+          "mean": 0.025222655868530276,
+          "std": 0.0020668168228946213,
+          "min": 0.022928096771240233,
+          "max": 0.02693827247619629
+        },
+        "end_to_end_time_s": {
+          "median": 0.02694598388671875,
+          "mean": 0.0258487678527832,
+          "std": 0.002047764373112775,
+          "min": 0.023606719970703124,
+          "max": 0.02755670356750488
+        },
+        "h2d_time_s": {
+          "median": 0.0001831360012292862,
+          "mean": 0.000185971200466156,
+          "std": 2.8331580217168355e-05,
+          "min": 0.00014985600113868712,
+          "max": 0.00022636799514293672
+        },
+        "d2h_time_s": {
+          "median": 0.00016672000288963317,
+          "mean": 0.0001532800033688545,
+          "std": 6.762623992219952e-05,
+          "min": 7.48480036854744e-05,
+          "max": 0.00024268800020217895
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          0.023003839492797853,
+          0.022928096771240233,
+          0.026477119445800782,
+          0.02693827247619629,
+          0.02676595115661621
+        ],
+        "end_to_end_time_s": [
+          0.023606719970703124,
+          0.02363497543334961,
+          0.02694598388671875,
+          0.02755670356750488,
+          0.02749945640563965
+        ],
+        "h2d_time_s": [
+          0.0001831360012292862,
+          0.00019676800072193146,
+          0.00017372800409793854,
+          0.00014985600113868712,
+          0.00022636799514293672
+        ],
+        "d2h_time_s": [
+          7.48480036854744e-05,
+          0.00016672000288963317,
+          9.824000298976898e-05,
+          0.00024268800020217895,
+          0.0001839040070772171
+        ]
+      },
+      "backend_metadata": {
+        "backend": "cuda_opt_v3_2d_parallel_distance",
+        "k": 5,
+        "metric": "euclidean",
+        "threads_per_block": 256,
+        "n_train": 40000,
+        "n_test": 10000,
+        "n_features": 16,
+        "n_classes": 3,
+        "grid_size": 10000,
+        "block_size": 256
+      },
+      "dataset": "synthetic_50000",
+      "n_samples": 50000,
+      "source": "measured",
+      "vram_safety": {
+        "estimated_peak_vram_bytes": 3400000,
+        "estimated_peak_vram_mb": 3.242,
+        "unbatched_dist_matrix_bytes": 1600000000,
+        "unbatched_dist_matrix_mb": 1525.879,
+        "cuda_free_vram_bytes": 5316280320,
+        "cuda_free_vram_mb": 5070.0,
+        "cuda_total_vram_bytes": 6438780928,
+        "cuda_total_vram_mb": 6140.5,
+        "v4_batch_size": null,
+        "v4_num_batches": null,
+        "vram_safe_under_6gib": true
+      },
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 10.281895451551213,
+        "kernel_mean": 10.58639747502398,
+        "e2e_median": 10.10298882180129,
+        "e2e_mean": 10.329972473765606
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 80.76646239321764,
+        "kernel_mean": 85.54097425925518,
+        "e2e_median": 79.36177854889995,
+        "e2e_mean": 83.47005052187376
+      }
+    },
+    {
+      "backend": "cuda_opt_v4_gemm_distance",
+      "label": "cuda_opt_v4",
+      "k": 5,
+      "metric": "euclidean",
+      "threads_per_block": 256,
+      "blocks": 40,
+      "sort_algo": "",
+      "n_train": 40000,
+      "n_test": 10000,
+      "n_features": 16,
+      "n_classes": 3,
+      "warmup_runs": 2,
+      "repeats": 5,
+      "accuracy": 0.9122,
+      "parity_vs_sklearn": true,
+      "mismatches_vs_sklearn": 0,
+      "parity_vs_cpu": true,
+      "mismatches_vs_cpu": 0,
+      "fit_time_s": 0.0023578420000376354,
+      "timing": {
+        "kernel_time_s": {
+          "median": 0.02546310329437256,
+          "mean": 0.025714162921905516,
+          "std": 0.0007285117947699765,
+          "min": 0.024923232555389405,
+          "max": 0.02655689525604248
+        },
+        "end_to_end_time_s": {
+          "median": 0.03668396759033203,
+          "mean": 0.03683272933959961,
+          "std": 0.0018779928064504453,
+          "min": 0.03459251022338867,
+          "max": 0.039309215545654294
+        },
+        "h2d_time_s": {
+          "median": 0.0005122559927403927,
+          "mean": 0.0005289984017610549,
+          "std": 0.00021755694166624833,
+          "min": 0.0002831679955124855,
+          "max": 0.0008563520200550556
+        },
+        "d2h_time_s": {
+          "median": 0.0004837439991533756,
+          "mean": 0.0005005055986344813,
+          "std": 5.6035169406918e-05,
+          "min": 0.0004283200055360794,
+          "max": 0.0005759999975562095
+        }
+      },
+      "raw_repeats": {
+        "kernel_time_s": [
+          0.02640719985961914,
+          0.02655689525604248,
+          0.02546310329437256,
+          0.025220383644104005,
+          0.024923232555389405
+        ],
+        "end_to_end_time_s": [
+          0.03799932861328125,
+          0.039309215545654294,
+          0.03668396759033203,
+          0.0355786247253418,
+          0.03459251022338867
+        ],
+        "h2d_time_s": [
+          0.0005122559927403927,
+          0.0008563520200550556,
+          0.0005949760004878044,
+          0.00039824000000953676,
+          0.0002831679955124855
+        ],
+        "d2h_time_s": [
+          0.0004819519966840744,
+          0.0004837439991533756,
+          0.0005759999975562095,
+          0.0005325119942426682,
+          0.0004283200055360794
+        ]
+      },
+      "backend_metadata": {
+        "backend": "cuda_opt_v4_gemm_distance",
+        "k": 5,
+        "metric": "euclidean",
+        "threads_per_block": 256,
+        "n_train": 40000,
+        "n_test": 10000,
+        "n_features": 16,
+        "n_classes": 3,
+        "block_size": 256,
+        "batch_size": 1676,
+        "num_batches": 6,
+        "math_mode": "CUBLAS_DEFAULT_MATH",
+        "distance_impl": "cublasSgemm_fused_topk"
+      },
+      "dataset": "synthetic_50000",
+      "n_samples": 50000,
+      "source": "measured",
+      "vram_safety": {
+        "estimated_peak_vram_bytes": 271160672,
+        "estimated_peak_vram_mb": 258.599,
+        "unbatched_dist_matrix_bytes": 1600000000,
+        "unbatched_dist_matrix_mb": 1525.879,
+        "cuda_free_vram_bytes": 5316280320,
+        "cuda_free_vram_mb": 5070.0,
+        "cuda_total_vram_bytes": 6438780928,
+        "cuda_total_vram_mb": 6140.5,
+        "v4_batch_size": 1676,
+        "v4_num_batches": 6,
+        "vram_safe_under_6gib": true
+      },
+      "speedup_vs_cuda_baseline": null,
+      "speedup_vs_sklearn": {
+        "kernel_median": 10.69135096585506,
+        "kernel_mean": 10.384046379846954,
+        "e2e_median": 7.421088608520744,
+        "e2e_mean": 7.249450833200469
+      },
+      "speedup_vs_cpu_partial": {
+        "kernel_median": 83.9828220181084,
+        "kernel_mean": 83.90592231030774,
+        "e2e_median": 58.294708737110305,
+        "e2e_mean": 58.578280710800406
+      }
+    }
+  ]
+}
